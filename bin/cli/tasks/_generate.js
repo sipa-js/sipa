@@ -83,8 +83,6 @@ class SipaCliGenerate {
             type: 'page'
         }
         const sipa_project_type = SipaCliTools.readProjectSipaConfig().type;
-        console.log("TYPE", sipa_project_type);
-        console.log("JSON", SipaCliTools.readProjectPackageJson());
         options = SipaHelper.mergeOptions(default_options, options);
         const singular_type = LuckyCase.toLowerCase(options.type);
         const plural_type = singular_type + 's';
@@ -206,7 +204,7 @@ class SipaCliGenerate {
      * Generate asset of type component
      * @private
      */
-    static _generateComponent() {
+    static _generateComponent(options = {}) {
         const self = SipaCliGenerate;
         const project_dir = SipaCliTools.projectRootPath();
         // list existing components
