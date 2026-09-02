@@ -23,7 +23,9 @@
     "playground": "sipa-live-server --host=0.0.0.0 --port=7000 --mount=/:./src --open='/playground.html'",
     "unlink_dev": "sudo npm rm --global sipa",
     "release": "npm publish --access public",
-    "test": "karma start --single-run",
+    "test": "yarn test:cli && yarn test:browser",
+    "test:cli": "jasmine --config=spec/support/jasmine-node.json",
+    "test:browser": "karma start --single-run",
     "test_browser": "karma start --single-run --browsers Chrome",
     "test_browser_keep": "karma start --no-single-run --browsers Chrome"
   },
@@ -81,5 +83,8 @@
   },
   "resolutions": {
     "colors": "1.4.0"
+  },
+  "devDependencies": {
+    "jasmine": "^7.0.0"
   }
 }
