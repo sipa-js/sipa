@@ -10,6 +10,8 @@ Do not confuse framework-internal code with the app-scaffolding templates it shi
 - `bin/build.mjs`, `bin/doc.mjs` — release build and doc generation (ESM).
 - `lib/templates/project/{desktop,mobile}/` — project scaffolding templates copied into new user apps.
   - `desktop` = default build; `mobile` = OnsenUI build.
+- `lib/migrations/` — CLI migrations run against user projects on breaking-change releases.
+  See `lib/migrations/README.md` for the convention.
 - `spec/` — Jasmine specs run via Karma. `spec/_test_data/` holds test views/fixtures.
 - `doc/`, `docs/` — contributor docs and generated API docs.
 
