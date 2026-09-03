@@ -58,7 +58,6 @@ class SipaCliDelete {
                 SipaCliTools.printLine(chalk.red(`There is no ${type} to delete`));
                 process.exit(1);
             }
-            console.log(commandLineUsage(self.SECTIONS['delete_existing_' + type]));
             existing.forEach((e) => console.log('  → ' + chalk.green(e)));
             input = SipaCliTools.cliQuestion(`Enter the name of the ${type} to delete`, existing, null, true);
         }
