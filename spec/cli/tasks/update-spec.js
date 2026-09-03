@@ -4,7 +4,7 @@ describe('SipaCliUpdate', () => {
     describe('.optionDefinitions()', () => {
         it('includes update options', () => {
             const defs = SipaCliUpdate.optionDefinitions().map(d => d.name).sort();
-            expect(defs).toEqual(['check', 'help', 'project', 'yes']);
+            expect(defs).toEqual(['check', 'help', 'project']);
         });
 
         it('uses snake-case option names only', () => {

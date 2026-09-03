@@ -14,7 +14,6 @@ class SipaCliUpdate {
         return [
             { name: 'check', type: Boolean, description: 'Only check, do not change anything' },
             { name: 'project', type: Boolean, description: 'Skip the cli update, update the project against the installed cli only' },
-            { name: 'yes', type: Boolean, description: 'Answer all confirmations with yes' },
             { name: 'help', type: Boolean, description: 'Show help' },
         ];
     }
@@ -40,7 +39,7 @@ class SipaCliUpdate {
     static async _run(args) {
         const self = SipaCliUpdate;
         if (!args.project) {
-            const updateAvailable = await self._updateCli(args);
+            const updateAvailable = await self._updateCli();
             if (updateAvailable) {
                 process.exit(0);
             }
@@ -48,7 +47,7 @@ class SipaCliUpdate {
         self._updateProject(args);
     }
 
-    static _updateCli(args) {
+    static _updateCli() {
         const self = SipaCliUpdate;
         return self._fetchLatestVersion().then((latest) => {
             const current = SipaCliVersion.getVersion();
@@ -148,7 +147,6 @@ SipaCliUpdate.SECTIONS.update_help = [
         optionList: [
             { name: 'check', description: 'Only check, do not change anything. Exit 1 when something is pending.' },
             { name: 'project', description: 'Skip the cli update, update the project against the installed cli only.' },
-            { name: 'yes', description: 'Answer all confirmations with yes.' },
         ]
     }
 ];

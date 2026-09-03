@@ -32,8 +32,9 @@ class SipaCliIndexManager {
      */
     static removeEntry(path) {
         const self = SipaCliIndexManager;
-        const js_entry_regex = new RegExp('[\\n\\r\\c]?\\s*' + self.script_tag_regex.source.replace('src\\=\\"([^"]+)"', 'src\\=\\"' + path.replace(/\//g, '\\/') + '"') + '\\s*$', 'gm');
-        const css_entry_regex = new RegExp('[\\n\\r\\c]?\\s*' + self.style_tag_regex.source.replace('href="([^"]+)"', 'href="' + path.replace(/\//g, '\\/') + '"') + '\\s*$', 'gm');
+        const escaped_path = SipaCliTools.escapeRegExp(path);
+        const js_entry_regex = new RegExp('[\\n\\r\\c]?\\s*' + self.script_tag_regex.source.replace('src\\=\\"([^"]+)"', 'src\\=\\"' + escaped_path + '"') + '\\s*$', 'gm');
+        const css_entry_regex = new RegExp('[\\n\\r\\c]?\\s*' + self.style_tag_regex.source.replace('href="([^"]+)"', 'href="' + escaped_path + '"') + '\\s*$', 'gm');
         let index_content = SipaCliTools.readProjectIndexFile();
         [js_entry_regex, css_entry_regex].forEach((entry_regex) => {
             index_content = index_content.replace(entry_regex, '');
