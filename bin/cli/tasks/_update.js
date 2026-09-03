@@ -40,9 +40,8 @@ class SipaCliUpdate {
     static async _run(args) {
         const self = SipaCliUpdate;
         if (!args.project) {
-            const updated = await self._updateCli(args);
-            if (updated) {
-                SipaCliTools.printLine(chalk.yellow('Please run `sipa update` again with the new cli version.'));
+            const updateAvailable = await self._updateCli(args);
+            if (updateAvailable) {
                 process.exit(0);
             }
         }
@@ -62,11 +61,8 @@ class SipaCliUpdate {
                 return false;
             }
             SipaCliTools.printLine(`New sipa version available: ${chalk.green(latest)} (installed: ${current})`);
-            if (!args.yes) {
-                const answer = SipaCliTools.cliQuestion('Install update now?', ['yes', 'no'], 'yes', true);
-                if (answer !== 'yes') return false;
-            }
-            SipaCliTools.printLine(`Run: ${chalk.green('npm install -g sipa@' + latest)}`);
+            SipaCliTools.printLine(`Install it with: ${chalk.green('npm install -g sipa@' + latest)}`);
+            SipaCliTools.printLine(`Then run ${chalk.green('sipa update')} again to migrate this project.`);
             return true;
         });
     }
