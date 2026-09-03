@@ -33,6 +33,14 @@ class SipaCliHelp {
             b: './_build',
             server: './_server',
             s: './_server',
+            update: './_update',
+            u: './_update',
+            about: './_about',
+            a: './_about',
+            license: './_license',
+            l: './_license',
+            version: './_version',
+            v: './_version',
         };
         if (!module_map[sub_command]) return null;
         const Task = require(module_map[sub_command]);
