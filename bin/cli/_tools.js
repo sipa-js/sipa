@@ -455,6 +455,34 @@ class SipaCliTools {
     }
 
     /**
+     * Normalize an asset id for page, layout, component, style or javascript.
+     *
+     * Each path segment is converted to dash-case, backslashes become slashes,
+     * leading and trailing slashes are cut. Nested ids like "admin/users" are allowed.
+     *
+     * @param {string} input
+     * @returns {string} normalized id
+     * @throws {Error} on empty result or parent traversal (..)
+     */
+    static normalizeAssetId(input) {
+        const CurlyBracketParser = require('curly-bracket-parser');
+        const LuckyCase = require('lucky-case/string');
+        const SipaHelper = require('./../../src/sipa/tools/sipa-helper');
+        let id = CurlyBracketParser._replaceAll(input, "\\", '/').split('/').map((e) => {
+            return LuckyCase.toDashCase(e);
+        }).join('/');
+        id = SipaHelper.cutLeadingCharacters(id, '/');
+        id = SipaHelper.cutTrailingCharacters(id, '/');
+        if (!id || id.length === 0 || id.split('').every((c) => c === '/')) {
+            throw new Error(`Asset id must not be empty`);
+        }
+        if (id.split('/').includes('..')) {
+            throw new Error(`Asset id must not contain '..' segments`);
+        }
+        return id;
+    }
+
+    /**
      * Delete file or directory
      *
      * @param {String} path

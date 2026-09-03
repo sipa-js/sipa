@@ -93,11 +93,7 @@ class SipaCliGenerate {
         let existing_views = self._listExistingFilesOrDirs(project_dir + `/${SipaCliTools.projectBaseAppDir()}/views/${plural_type}/**/*.js`, { prefix: `${SipaCliTools.projectBaseAppDir()}/views/${plural_type}/`, cut_file_names: true, print_paths: true });
         console.log();
         let view_input = options.name || self._prompt(`${singular_type} id`, existing_views);
-        let view_id = CurlyBracketParser._replaceAll(view_input, "\\", '/').split('/').map((e) => {
-            return LuckyCase.toDashCase(e);
-        }).join('/');
-        view_id = SipaHelper.cutLeadingCharacters(view_id, '/');
-        view_id = SipaHelper.cutTrailingCharacters(view_id, '/');
+        let view_id = SipaCliTools.normalizeAssetId(view_input);
         console.log(commandLineUsage(self.SECTIONS.generate_generate));
         const final_page_dir = SipaCliTools.projectRootPath() + `/${SipaCliTools.projectBaseAppDir()}/views/${plural_type}/` + view_id;
         fs.mkdirSync(final_page_dir, {recursive: true});
@@ -158,11 +154,7 @@ class SipaCliGenerate {
         let existing_views = self._listExistingFilesOrDirs(project_dir + `/${options.prefix}**/*.${asset_ext}`, { prefix: options.prefix, cut_file_names: false, cut_file_extensions: true, print_paths: true });
         console.log();
         let input = options.name || self._prompt(asset_name, existing_views);
-        let asset_id = CurlyBracketParser._replaceAll(input, "\\", '/').split('/').map((e) => {
-            return LuckyCase.toDashCase(e);
-        }).join('/');
-        asset_id = SipaHelper.cutLeadingCharacters(asset_id, '/');
-        asset_id = SipaHelper.cutTrailingCharacters(asset_id, '/');
+        let asset_id = SipaCliTools.normalizeAssetId(input);
         console.log(commandLineUsage(self.SECTIONS.generate_generate));
         let final_asset_dir = SipaCliTools.projectRootPath() + `/${options.prefix}`;
         if(asset_id.indexOf('/') !== -1) {
@@ -213,11 +205,7 @@ class SipaCliGenerate {
         let existing_components = self._listExistingFilesOrDirs(project_dir + `/${SipaCliTools.projectBaseAppDir()}/assets/components/**/*.js`, { prefix: `${SipaCliTools.projectBaseAppDir()}/assets/components/`, cut_file_names: true, print_paths: true });
         console.log();
         let component_input = options.name || self._prompt(`component name`, existing_components);
-        let component_id = CurlyBracketParser._replaceAll(component_input, "\\", '/').split('/').map((e) => {
-            return LuckyCase.toDashCase(e);
-        }).join('/');
-        component_id = SipaHelper.cutLeadingCharacters(component_id, '/');
-        component_id = SipaHelper.cutTrailingCharacters(component_id, '/');
+        let component_id = SipaCliTools.normalizeAssetId(component_input);
         console.log(commandLineUsage(self.SECTIONS.generate_generate));
         const final_component_dir = SipaCliTools.projectRootPath() + `/${SipaCliTools.projectBaseAppDir()}/assets/components/` + component_id;
         fs.mkdirSync(final_component_dir, {recursive: true});
