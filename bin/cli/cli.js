@@ -10,6 +10,7 @@ const taskDefinitions = [
     {name: 'command', type: String, multiple: true, defaultOption: true}, // fall back command
     {name: 'about', alias: 'a', type: Boolean},
     {name: 'build', alias: 'b', type: Boolean},
+    {name: 'delete', alias: 'd', type: Boolean},
     {name: 'generate', alias: 'g', type: Boolean},
     {name: 'help', alias: 'h', type: Boolean},
     {name: 'indexer', alias: 'i', type: Boolean},
@@ -26,6 +27,8 @@ const taskMap = {
     a: { module: './tasks/_about', showLogo: true, hooks: null },
     build: { module: './tasks/_build', showLogo: true, hooks: { before: 'before_build', after: 'after_build' } },
     b: { module: './tasks/_build', showLogo: true, hooks: { before: 'before_build', after: 'after_build' } },
+    delete: { module: './tasks/_delete', showLogo: true, hooks: { before: 'before_delete', after: 'after_delete' } },
+    d: { module: './tasks/_delete', showLogo: true, hooks: { before: 'before_delete', after: 'after_delete' } },
     generate: { module: './tasks/_generate', showLogo: true, hooks: { before: 'before_generate', after: 'after_generate' } },
     g: { module: './tasks/_generate', showLogo: true, hooks: { before: 'before_generate', after: 'after_generate' } },
     indexer: { module: './tasks/_indexer', showLogo: true, hooks: { before: 'before_indexer', after: 'after_indexer' } },
@@ -49,7 +52,7 @@ function logo() {
 }
 
 const commandName = tasks.command ? tasks.command[0] : null;
-const explicitTask = ['about','build','generate','indexer','license','new','server','version'].find(name => tasks[name] === true);
+const explicitTask = ['about','build','delete','generate','indexer','license','new','server','version'].find(name => tasks[name] === true);
 const resolvedCommand = commandName || explicitTask;
 const taskConfig = resolvedCommand ? taskMap[resolvedCommand] : null;
 

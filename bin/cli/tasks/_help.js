@@ -23,6 +23,8 @@ class SipaCliHelp {
         const module_map = {
             new: './_new',
             n: './_new',
+            delete: './_delete',
+            d: './_delete',
             generate: './_generate',
             g: './_generate',
             indexer: './_indexer',

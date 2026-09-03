@@ -44,6 +44,7 @@
     "after_build": "yarn test:karma:dist",
     "before_generate": "",
     "after_generate": "",
+    "before_delete": "", "after_delete": "",
     "before_indexer": "",
     "after_indexer": "",
     "before_server": "",

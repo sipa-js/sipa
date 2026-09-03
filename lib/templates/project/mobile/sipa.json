@@ -45,6 +45,7 @@
     "after_build": "",
     "before_generate": "",
     "after_generate": "",
+    "before_delete": "", "after_delete": "",
     "before_indexer": "",
     "after_indexer": "",
     "before_server": "",
