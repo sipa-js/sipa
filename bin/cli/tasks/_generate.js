@@ -31,7 +31,7 @@ class SipaCliGenerate {
         }
         if (!SipaCliTools.isRunningInsideValidSipaProject()) {
             SipaCliTools.errorNotInsideValidSipaProject();
-            return;
+            process.exit(1);
         }
         let section = SipaCliTools.colorizeValues(self.SECTIONS.generate_overview, ['desc', 'name', 'alias'], 'green');
         const usage = commandLineUsage(section);

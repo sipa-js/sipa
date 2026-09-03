@@ -74,6 +74,7 @@ else if (Object.keys(tasks).length === 0 || tasks.help || tasks.command && (task
     logo();
     let unknown_option = tasks ? tasks.command ? tasks.command[0] : tasks._unknown[0].replace(/-/g,'') : tasks._unknown[0].replace(/-/g,'');
     SipaCliHelp.unknown(unknown_option);
+    process.exit(1);
 }
 
 let exit_done = false;
