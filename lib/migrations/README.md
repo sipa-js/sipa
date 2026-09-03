@@ -5,14 +5,14 @@ named after the version it migrates the project **to**.
 
 ## File naming
 
-`lib/migrations/<version>.js`, e.g. `0.9.55.js`. The version in the filename
+`lib/migrations/<version>.js`, e.g. `0.9.54.js`. The version in the filename
 must match the `version` exported by the module.
 
 ## Interface
 
 ```js
 module.exports = {
-    version: '0.9.55',
+    version: '0.9.54',
     description: 'Short human readable summary',
     migrate: (context) => {
         // context.project_root   absolute path of the user project
