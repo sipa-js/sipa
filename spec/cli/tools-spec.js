@@ -58,4 +58,22 @@ describe('SipaCliTools', () => {
             expect(() => SipaCliTools.assetPathsFor('image', 'x')).toThrow();
         });
     });
+
+    describe('.assetExists()', () => {
+        beforeEach(() => {
+            spyOn(SipaCliTools, 'readProjectSipaConfig').and.returnValue({ type: 'desktop' });
+        });
+        it('returns false when nothing exists', () => {
+            spyOn(SipaCliTools, 'pathExists').and.returnValue(false);
+            expect(SipaCliTools.assetExists('page', 'new-page')).toBeFalse();
+        });
+        it('returns true when the directory exists', () => {
+            spyOn(SipaCliTools, 'pathExists').and.callFake((p) => p.endsWith('app/views/pages/settings'));
+            expect(SipaCliTools.assetExists('page', 'settings')).toBeTrue();
+        });
+        it('returns true when any single file exists', () => {
+            spyOn(SipaCliTools, 'pathExists').and.callFake((p) => p.endsWith('.css'));
+            expect(SipaCliTools.assetExists('style', 'modes/dark')).toBeTrue();
+        });
+    });
 });

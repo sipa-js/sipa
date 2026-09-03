@@ -94,6 +94,10 @@ class SipaCliGenerate {
         console.log();
         let view_input = options.name || self._prompt(`${singular_type} id`, existing_views);
         let view_id = SipaCliTools.normalizeAssetId(view_input);
+        if (SipaCliTools.assetExists(singular_type, view_id)) {
+            SipaCliTools.printLine(chalk.red(`There is already a ${singular_type} '${view_id}'`));
+            process.exit(1);
+        }
         console.log(commandLineUsage(self.SECTIONS.generate_generate));
         const final_page_dir = SipaCliTools.projectRootPath() + `/${SipaCliTools.projectBaseAppDir()}/views/${plural_type}/` + view_id;
         fs.mkdirSync(final_page_dir, {recursive: true});
@@ -155,6 +159,10 @@ class SipaCliGenerate {
         console.log();
         let input = options.name || self._prompt(asset_name, existing_views);
         let asset_id = SipaCliTools.normalizeAssetId(input);
+        if (SipaCliTools.assetExists(options.type, asset_id)) {
+            SipaCliTools.printLine(chalk.red(`There is already a ${options.type} '${asset_id}'`));
+            process.exit(1);
+        }
         console.log(commandLineUsage(self.SECTIONS.generate_generate));
         let final_asset_dir = SipaCliTools.projectRootPath() + `/${options.prefix}`;
         if(asset_id.indexOf('/') !== -1) {
@@ -206,6 +214,10 @@ class SipaCliGenerate {
         console.log();
         let component_input = options.name || self._prompt(`component name`, existing_components);
         let component_id = SipaCliTools.normalizeAssetId(component_input);
+        if (SipaCliTools.assetExists('component', component_id)) {
+            SipaCliTools.printLine(chalk.red(`There is already a component '${component_id}'`));
+            process.exit(1);
+        }
         console.log(commandLineUsage(self.SECTIONS.generate_generate));
         const final_component_dir = SipaCliTools.projectRootPath() + `/${SipaCliTools.projectBaseAppDir()}/assets/components/` + component_id;
         fs.mkdirSync(final_component_dir, {recursive: true});

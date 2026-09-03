@@ -532,6 +532,20 @@ class SipaCliTools {
     }
 
     /**
+     * Check whether any path of an asset already exists.
+     *
+     * @param {('page','layout','component','style','javascript')} type
+     * @param {string} id asset id
+     * @returns {boolean}
+     */
+    static assetExists(type, id) {
+        const self = SipaCliTools;
+        const paths = self.assetPathsFor(type, id);
+        const candidates = paths.dirs.concat(paths.files);
+        return candidates.some((p) => self.pathExists(self.projectRootPath() + '/' + p));
+    }
+
+    /**
      * Delete file or directory
      *
      * @param {String} path
