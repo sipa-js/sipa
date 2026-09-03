@@ -3,7 +3,6 @@ const path = require('path');
 const chalk = require('chalk');
 
 const SipaCliTools = require('./_tools');
-const SipaCliVersion = require('./tasks/_version');
 
 class SipaCliMigrations {
     /**
