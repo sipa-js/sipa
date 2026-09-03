@@ -49,6 +49,7 @@
     "before_indexer": "",
     "after_indexer": "",
     "before_server": "",
-    "after_server": ""
+    "after_server": "",
+    "before_update": "", "after_update": ""
   }
 }

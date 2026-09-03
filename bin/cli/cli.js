@@ -17,6 +17,7 @@ const taskDefinitions = [
     {name: 'license', alias: 'l', type: Boolean},
     {name: 'new', alias: 'n', type: Boolean},
     {name: 'server', alias: 's', type: Boolean},
+    {name: 'update', alias: 'u', type: Boolean},
     {name: 'version', alias: 'v', type: Boolean},
 ]
 
@@ -39,6 +40,8 @@ const taskMap = {
     n: { module: './tasks/_new', showLogo: true, hooks: null },
     server: { module: './tasks/_server', showLogo: true, hooks: { before: 'before_server', after: 'after_server' } },
     s: { module: './tasks/_server', showLogo: true, hooks: { before: 'before_server', after: 'after_server' } },
+    update: { module: './tasks/_update', showLogo: true, hooks: { before: 'before_update', after: 'after_update' } },
+    u: { module: './tasks/_update', showLogo: true, hooks: { before: 'before_update', after: 'after_update' } },
     version: { module: './tasks/_version', showLogo: false, hooks: null },
     v: { module: './tasks/_version', showLogo: false, hooks: null },
 };
@@ -52,7 +55,7 @@ function logo() {
 }
 
 const commandName = tasks.command ? tasks.command[0] : null;
-const explicitTask = ['about','build','delete','generate','indexer','license','new','server','version'].find(name => tasks[name] === true);
+const explicitTask = ['about','build','delete','generate','indexer','license','new','server','update','version'].find(name => tasks[name] === true);
 const resolvedCommand = commandName || explicitTask;
 const taskConfig = resolvedCommand ? taskMap[resolvedCommand] : null;
 
