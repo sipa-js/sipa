@@ -483,6 +483,55 @@ class SipaCliTools {
     }
 
     /**
+     * Derive file system paths and index.html entries for an asset.
+     *
+     * page, layout and component live in their own directory (returned in dirs),
+     * style and javascript are single files in a possibly shared directory
+     * (returned in files, dirs stays empty).
+     *
+     * @param {('page','layout','component','style','javascript')} type
+     * @param {string} id normalized asset id, e.g. 'settings/my-account'
+     * @returns {{dirs: string[], files: string[], index_entries: string[]}}
+     * @throws {Error} on unknown type
+     */
+    static assetPathsFor(type, id) {
+        const self = SipaCliTools;
+        const normalized_id = self.normalizeAssetId(id);
+        const base = self.projectBaseAppDir();
+        const last_segment = normalized_id.substr(normalized_id.lastIndexOf('/') + 1);
+        const cut_base = (p) => p.substr(base.length + 1);
+        let dirs = [], files = [], index_entries = [];
+        if (type === 'page' || type === 'layout') {
+            const plural = type + 's';
+            const dir = `${base}/views/${plural}/${normalized_id}`;
+            dirs = [dir];
+            index_entries = [
+                cut_base(`${dir}/${last_segment}.js`),
+                cut_base(`${dir}/${last_segment}.css`),
+            ];
+        } else if (type === 'component') {
+            const dir = `${base}/assets/components/${normalized_id}`;
+            dirs = [dir];
+            index_entries = [
+                cut_base(`${dir}/${last_segment}.js`),
+                cut_base(`${dir}/${last_segment}.css`),
+            ];
+        } else if (type === 'style') {
+            files = [
+                `${base}/assets/style/${normalized_id}.css`,
+                `${base}/assets/style/${normalized_id}.scss`,
+            ];
+            index_entries = [cut_base(`${base}/assets/style/${normalized_id}.css`)];
+        } else if (type === 'javascript') {
+            files = [`${base}/assets/js/${normalized_id}.js`];
+            index_entries = [cut_base(`${base}/assets/js/${normalized_id}.js`)];
+        } else {
+            throw new Error(`Unknown asset type '${type}'`);
+        }
+        return { dirs, files, index_entries };
+    }
+
+    /**
      * Delete file or directory
      *
      * @param {String} path
