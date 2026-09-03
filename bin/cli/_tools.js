@@ -590,6 +590,7 @@ class SipaCliTools {
 
 SipaCliTools.SIPA_CONFIG_DEFAULTS = {
     type: 'desktop',
+    sipa_version: null,
     development_server: {
         host: '0.0.0.0',
         port: '7000',

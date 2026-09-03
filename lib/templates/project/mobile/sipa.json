@@ -1,5 +1,6 @@
 {
   "type": "mobile",
+  "sipa_version": "{{sipa_version}}",
   "base_app_dir": "app",
   "development_server": {
     "host": "0.0.0.0",

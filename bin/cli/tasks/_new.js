@@ -123,6 +123,7 @@ class SipaCliNew {
         // replace vars in files
         const file_variables = {
             version: package_json.version,
+            sipa_version: SipaCliVersion.getVersion(),
             project_name: package_json.name,
             description: package_json.description,
             author: package_json.author?.name,
