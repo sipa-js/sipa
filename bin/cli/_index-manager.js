@@ -247,7 +247,7 @@ class SipaCliIndexManager {
                 relative_prefix = 'assets/lib';
                 break;
             case 'component':
-                relative_prefix = 'assets/component';
+                relative_prefix = 'assets/components';
                 break;
             case 'custom':
                 relative_prefix = '';
