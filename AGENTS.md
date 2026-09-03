@@ -58,6 +58,17 @@ Register a new task in four places:
 
 Hooks: add `before_<task>` / `after_<task>` to both `sipa.json` templates and wire them in `taskMap`.
 
+## Keeping TODO.md and CHANGELOG.md in sync
+
+Whenever a change lands, check both files and update them:
+- `TODO.md` — remove entries that the change completed. Do not tick them off, delete them.
+- `CHANGELOG.md` — add an entry for user-facing changes, especially anything that
+  requires action in existing projects. Focus on what users need to know;
+  internal fixes can be summarized in a single line.
+
+Breaking changes to the project skeleton ship a migration in `lib/migrations/`
+instead of a prose "migration steps" section. See `lib/migrations/README.md`.
+
 ## Test wiring
 
 - `karma.conf.js` reuses `spec/support/jasmine-browser.json` for `srcFiles`/`specFiles`.

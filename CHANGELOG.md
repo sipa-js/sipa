@@ -1,3 +1,29 @@
+# 0.9.55
+
+## New commands
+
+**`sipa delete` / `sipa d`** — delete project assets (page, layout, component, style, javascript).
+Removes the files and their entries in `app/index.html`. With `--type` and `--name` it deletes
+directly, without flags it asks interactively. `--dry-run` shows what would be removed without
+changing anything.
+
+**`sipa update` / `sipa u`** — update Sipa in the current project. Checks the npm registry for a
+newer CLI, then copies the vendored libs into `app/assets/lib/`, updates the `sipa` version in
+your `package.json`, and runs any pending migrations. Flags: `--check` (only report, exit 1 when
+something is pending), `--project` (skip the registry check, update against the installed CLI).
+
+## Migrations
+
+Projects now track which Sipa version they were created or last migrated with in `sipa_version`
+inside `sipa.json`. Future breaking changes to the project skeleton will ship migration scripts
+in `lib/migrations/` that `sipa update` runs automatically — no more manual migration steps.
+
+## Fixes
+
+Reliability fixes across the CLI: correct exit codes on errors, `sipa generate component` works
+again, `generate` refuses to overwrite existing assets, and the generated `package.json` no
+longer pins an outdated Sipa version.
+
 # 0.9.50
 From this version, the whole body of  `index.html` will be put into the dist build. Before the body was kept empty in the dist build.
 ## Migration steps from 0.9.44 to 0.9.50
