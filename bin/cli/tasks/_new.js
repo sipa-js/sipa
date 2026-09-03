@@ -9,6 +9,7 @@ const CurlyBracketParser = require('curly-bracket-parser');
 
 const SipaCliTools = require('./../_tools');
 const SipaCliOptions = require('./../_cli-options');
+const SipaCliVersion = require('./_version');
 
 class SipaCliNew {
     static optionDefinitions() {
@@ -114,7 +115,7 @@ class SipaCliNew {
                 "karma-chrome-launcher": "^3.2.0",
                 "karma-jasmine": "^5.1.0",
                 "ruby-nice": "^0.3.3",
-                "sipa": "^0.9.37"
+                "sipa": `^${SipaCliVersion.getVersion()}`
             }
         };
         const final_json = JSON.stringify(package_json, null, 2);
