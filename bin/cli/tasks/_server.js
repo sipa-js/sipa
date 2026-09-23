@@ -34,7 +34,7 @@ class SipaCliServer {
         }
         if (!SipaCliTools.isRunningInsideValidSipaProject()) {
             SipaCliTools.errorNotInsideValidSipaProject();
-            return;
+            process.exit(1);
         }
         self.server(args);
     }

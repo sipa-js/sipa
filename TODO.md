@@ -8,17 +8,11 @@
 
 
 ### command line interface
-- [ ] delete task ![State](https://img.shields.io/badge/-todo-blue)
 - build task
-    - [x] default build with minified assets ![State](https://img.shields.io/badge/-done-default)
-        - [x] index.html src *check* before build ![State](https://img.shields.io/badge/-done-default)
     - [ ] single html file build ![State](https://img.shields.io/badge/-todo-blue)
-- update task
-    - [ ] update sipa cli installation itself ![State](https://img.shields.io/badge/-todo-blue)
-    - [ ] update sipa within current project ![State](https://img.shields.io/badge/-todo-blue)
 - dist task
     - [ ] add `distribution_sever` to `sipa.json`
-    - [ ] add task `d` and `dist` and `distribution`(?) to start a live server on the distribution directory
+    - [ ] add task `dist` and `distribution`(?) to start a live server on the distribution directory
 
 ### common
 - [ ] developer documentation (docusaurus) ![State](https://img.shields.io/badge/-progress-yellow)

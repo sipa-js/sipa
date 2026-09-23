@@ -43,3 +43,11 @@ There you are able to debug everything by using the development console.
 Add a new run configuration, choose Karma and select
 * configuration file: `karma.conf.js`
 * karma package: `node_modules\karma`
+
+## Migrations
+Breaking changes in a release require a migration that upgrades existing user
+projects. Migrations live in `lib/migrations/` and are executed by the CLI
+runner (`bin/cli/_migrations.js`), which advances `sipa_version` in the
+project's `sipa.json` after each successful migration. See
+`lib/migrations/README.md` for the file naming and module interface
+convention.

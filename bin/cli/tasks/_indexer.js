@@ -32,7 +32,7 @@ class SipaCliIndexer {
         }
         if (!SipaCliTools.isRunningInsideValidSipaProject()) {
             SipaCliTools.errorNotInsideValidSipaProject();
-            return;
+            process.exit(1);
         }
         const sim = SipaIndexManager;
         const missing_entries = sim.missingEntries();

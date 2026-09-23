@@ -10,6 +10,8 @@ Do not confuse framework-internal code with the app-scaffolding templates it shi
 - `bin/build.mjs`, `bin/doc.mjs` — release build and doc generation (ESM).
 - `lib/templates/project/{desktop,mobile}/` — project scaffolding templates copied into new user apps.
   - `desktop` = default build; `mobile` = OnsenUI build.
+- `lib/migrations/` — CLI migrations run against user projects on breaking-change releases.
+  See `lib/migrations/README.md` for the convention.
 - `spec/` — Jasmine specs run via Karma. `spec/_test_data/` holds test views/fixtures.
 - `doc/`, `docs/` — contributor docs and generated API docs.
 
@@ -45,6 +47,27 @@ Do **not** run `yarn build` just to check things compile — it will dirty versi
   Do not remove or rename these markers.
 - To add a new framework source file, register it in the `builds` arrays in `bin/build.mjs`,
   the `srcFiles` list in `spec/support/jasmine-browser.json`, and (if documented) `bin/doc.mjs`.
+
+## Adding a CLI task
+
+Register a new task in four places:
+- `bin/cli/cli.js` — `taskDefinitions` (with one-letter alias) and `taskMap` (twice: long and short name, with hooks)
+- `bin/cli/tasks/_help.js` — entry in `SECTIONS.help`
+- the task file itself — `optionDefinitions()` (no short aliases on options) and `SECTIONS.<task>_help`
+- `spec/cli/tasks/<task>-spec.js` — standard spec checking the option names and the absence of aliases
+
+Hooks: add `before_<task>` / `after_<task>` to both `sipa.json` templates and wire them in `taskMap`.
+
+## Keeping TODO.md and CHANGELOG.md in sync
+
+Whenever a change lands, check both files and update them:
+- `TODO.md` — remove entries that the change completed. Do not tick them off, delete them.
+- `CHANGELOG.md` — add an entry for user-facing changes, especially anything that
+  requires action in existing projects. Focus on what users need to know;
+  internal fixes can be summarized in a single line.
+
+Breaking changes to the project skeleton ship a migration in `lib/migrations/`
+instead of a prose "migration steps" section. See `lib/migrations/README.md`.
 
 ## Test wiring
 

@@ -9,6 +9,7 @@ const CurlyBracketParser = require('curly-bracket-parser');
 
 const SipaCliTools = require('./../_tools');
 const SipaCliOptions = require('./../_cli-options');
+const SipaCliVersion = require('./_version');
 
 class SipaCliNew {
     static optionDefinitions() {
@@ -114,18 +115,13 @@ class SipaCliNew {
                 "karma-chrome-launcher": "^3.2.0",
                 "karma-jasmine": "^5.1.0",
                 "ruby-nice": "^0.3.3",
-                "sipa": "^0.9.37"
+                "sipa": `^${SipaCliVersion.getVersion()}`
             }
         };
         const final_json = JSON.stringify(package_json, null, 2);
         SipaCliTools.writeFile(project_dir + '/package.json', final_json);
         // replace vars in files
-        const file_variables = {
-            version: package_json.version,
-            project_name: package_json.name,
-            description: package_json.description,
-            author: package_json.author?.name,
-        }
+        const file_variables = self._fileVariables(package_json);
         glob.sync(project_dir + "/**/*", {nodir: true}).forEach((file) => {
             CurlyBracketParser.parseFileWrite(file, file_variables, {unresolved_vars: 'keep'});
         });
@@ -134,6 +130,25 @@ class SipaCliNew {
         section = SipaCliTools.colorizeValues(self.SECTIONS.new_ready, ['desc'], 'green');
         usage = commandLineUsage(section);
         console.log(usage);
+    }
+
+    /**
+     * Variables that get replaced inside the copied project template files.
+     *
+     * sipa_version has to end up as the version of the cli that created the project,
+     * as sipa update and the migration runner compare against it later.
+     *
+     * @param {Object} package_json of the new project
+     * @returns {Object}
+     */
+    static _fileVariables(package_json) {
+        return {
+            version: package_json.version,
+            sipa_version: SipaCliVersion.getVersion(),
+            project_name: package_json.name,
+            description: package_json.description,
+            author: package_json.author?.name,
+        };
     }
 }
 

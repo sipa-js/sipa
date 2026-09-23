@@ -10,12 +10,14 @@ const taskDefinitions = [
     {name: 'command', type: String, multiple: true, defaultOption: true}, // fall back command
     {name: 'about', alias: 'a', type: Boolean},
     {name: 'build', alias: 'b', type: Boolean},
+    {name: 'delete', alias: 'd', type: Boolean},
     {name: 'generate', alias: 'g', type: Boolean},
     {name: 'help', alias: 'h', type: Boolean},
     {name: 'indexer', alias: 'i', type: Boolean},
     {name: 'license', alias: 'l', type: Boolean},
     {name: 'new', alias: 'n', type: Boolean},
     {name: 'server', alias: 's', type: Boolean},
+    {name: 'update', alias: 'u', type: Boolean},
     {name: 'version', alias: 'v', type: Boolean},
 ]
 
@@ -26,6 +28,8 @@ const taskMap = {
     a: { module: './tasks/_about', showLogo: true, hooks: null },
     build: { module: './tasks/_build', showLogo: true, hooks: { before: 'before_build', after: 'after_build' } },
     b: { module: './tasks/_build', showLogo: true, hooks: { before: 'before_build', after: 'after_build' } },
+    delete: { module: './tasks/_delete', showLogo: true, hooks: { before: 'before_delete', after: 'after_delete' } },
+    d: { module: './tasks/_delete', showLogo: true, hooks: { before: 'before_delete', after: 'after_delete' } },
     generate: { module: './tasks/_generate', showLogo: true, hooks: { before: 'before_generate', after: 'after_generate' } },
     g: { module: './tasks/_generate', showLogo: true, hooks: { before: 'before_generate', after: 'after_generate' } },
     indexer: { module: './tasks/_indexer', showLogo: true, hooks: { before: 'before_indexer', after: 'after_indexer' } },
@@ -36,6 +40,8 @@ const taskMap = {
     n: { module: './tasks/_new', showLogo: true, hooks: null },
     server: { module: './tasks/_server', showLogo: true, hooks: { before: 'before_server', after: 'after_server' } },
     s: { module: './tasks/_server', showLogo: true, hooks: { before: 'before_server', after: 'after_server' } },
+    update: { module: './tasks/_update', showLogo: true, hooks: { before: 'before_update', after: 'after_update' } },
+    u: { module: './tasks/_update', showLogo: true, hooks: { before: 'before_update', after: 'after_update' } },
     version: { module: './tasks/_version', showLogo: false, hooks: null },
     v: { module: './tasks/_version', showLogo: false, hooks: null },
 };
@@ -49,7 +55,7 @@ function logo() {
 }
 
 const commandName = tasks.command ? tasks.command[0] : null;
-const explicitTask = ['about','build','generate','indexer','license','new','server','version'].find(name => tasks[name] === true);
+const explicitTask = ['about','build','delete','generate','indexer','license','new','server','update','version'].find(name => tasks[name] === true);
 const resolvedCommand = commandName || explicitTask;
 const taskConfig = resolvedCommand ? taskMap[resolvedCommand] : null;
 
@@ -60,8 +66,13 @@ if (taskConfig) {
     if (taskConfig.hooks && taskConfig.hooks.before) SipaCliTools.executeHook(taskConfig.hooks.before);
     if (resolvedCommand === 'server' || resolvedCommand === 's') server_was_running = true;
     const TaskModule = require(taskConfig.module);
-    TaskModule.run(commandArgv);
-    if (taskConfig.hooks && taskConfig.hooks.after) SipaCliTools.executeHook(taskConfig.hooks.after);
+    // tasks may return a promise, then the after hook has to wait for it to settle
+    Promise.resolve(TaskModule.run(commandArgv)).then(() => {
+        if (taskConfig.hooks && taskConfig.hooks.after) SipaCliTools.executeHook(taskConfig.hooks.after);
+    }).catch((e) => {
+        console.error(chalk.red(e && e.message ? e.message : e));
+        process.exit(1);
+    });
 }
 //
 // help
@@ -74,6 +85,7 @@ else if (Object.keys(tasks).length === 0 || tasks.help || tasks.command && (task
     logo();
     let unknown_option = tasks ? tasks.command ? tasks.command[0] : tasks._unknown[0].replace(/-/g,'') : tasks._unknown[0].replace(/-/g,'');
     SipaCliHelp.unknown(unknown_option);
+    process.exit(1);
 }
 
 let exit_done = false;
