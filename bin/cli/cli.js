@@ -66,8 +66,13 @@ if (taskConfig) {
     if (taskConfig.hooks && taskConfig.hooks.before) SipaCliTools.executeHook(taskConfig.hooks.before);
     if (resolvedCommand === 'server' || resolvedCommand === 's') server_was_running = true;
     const TaskModule = require(taskConfig.module);
-    TaskModule.run(commandArgv);
-    if (taskConfig.hooks && taskConfig.hooks.after) SipaCliTools.executeHook(taskConfig.hooks.after);
+    // tasks may return a promise, then the after hook has to wait for it to settle
+    Promise.resolve(TaskModule.run(commandArgv)).then(() => {
+        if (taskConfig.hooks && taskConfig.hooks.after) SipaCliTools.executeHook(taskConfig.hooks.after);
+    }).catch((e) => {
+        console.error(chalk.red(e && e.message ? e.message : e));
+        process.exit(1);
+    });
 }
 //
 // help

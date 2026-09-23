@@ -355,8 +355,47 @@ class SipaCliTools {
         return config;
     }
 
+    /**
+     * Detect the sipa version the current project was created or last updated with.
+     *
+     * Reads the raw sipa.json on purpose instead of readProjectSipaConfig(), as the
+     * latter merges SIPA_CONFIG_DEFAULTS, which contains sipa_version itself, and
+     * writeProjectSipaConfig() calls this method - reading through the merge would
+     * recurse endlessly.
+     *
+     * @returns {String|null} null when neither sipa.json nor sipa.js reveal a version
+     */
+    static detectProjectSipaVersion() {
+        const self = SipaCliTools;
+        if (self.pathExists(self.sipaConfigFilePath())) {
+            const raw_config = JSON.parse(self.readFile(self.sipaConfigFilePath()));
+            if (raw_config.sipa_version) return raw_config.sipa_version;
+        }
+        // fall back to Sipa._version in app/assets/lib/sipa/sipa.js
+        const lib_path = self.projectBaseAppPath() + '/assets/lib/sipa/sipa.js';
+        if (self.pathExists(lib_path)) {
+            const match = self.readFile(lib_path).match(/Sipa\._version\s*=\s*"([^"]+)"/);
+            if (match) return match[1];
+        }
+        return null;
+    }
+
+    /**
+     * Write the sipa.json of the current project.
+     *
+     * Ensures that sipa_version never ends up as null in the file: SIPA_CONFIG_DEFAULTS
+     * carries it as null, so every caller that reads, modifies and writes the config
+     * would otherwise persist 'unknown' into projects where the version is very well
+     * detectable from sipa.js.
+     *
+     * @param {Object} content
+     */
     static writeProjectSipaConfig(content) {
         const self = SipaCliTools;
+        if (!content.sipa_version) {
+            const detected_version = self.detectProjectSipaVersion();
+            if (detected_version) content.sipa_version = detected_version;
+        }
         return self.writeFile(self.sipaConfigFilePath(), JSON.stringify(content, null, 2));
     }
 
@@ -552,6 +591,45 @@ class SipaCliTools {
      */
     static removePath(path) {
         fs.rmSync(path, {recursive: true, force: true});
+    }
+
+    /**
+     * Compare the files of two directories by content.
+     *
+     * Walks src recursively. Files that only exist in src are 'added', files that
+     * exist in both but differ are 'changed', identical files are 'unchanged'.
+     * Files that only exist in dest are ignored, as this is meant to plan a copy
+     * from src to dest, which never removes anything.
+     *
+     * @param {String} src source directory
+     * @param {String} dest destination directory
+     * @returns {{added: String[], changed: String[], unchanged: String[]}} paths relative to src, sorted
+     */
+    static diffDirectory(src, dest) {
+        const self = SipaCliTools;
+        const result = { added: [], changed: [], unchanged: [] };
+        if (!fs.existsSync(src)) return result;
+        const walk = (relative_dir) => {
+            const current = relative_dir ? `${src}/${relative_dir}` : src;
+            fs.readdirSync(current, {withFileTypes: true}).forEach((entry) => {
+                const relative_path = relative_dir ? `${relative_dir}/${entry.name}` : entry.name;
+                if (entry.isDirectory()) {
+                    walk(relative_path);
+                } else {
+                    const dest_path = `${dest}/${relative_path}`;
+                    if (!fs.existsSync(dest_path)) {
+                        result.added.push(relative_path);
+                    } else if (fs.readFileSync(`${src}/${relative_path}`).equals(fs.readFileSync(dest_path))) {
+                        result.unchanged.push(relative_path);
+                    } else {
+                        result.changed.push(relative_path);
+                    }
+                }
+            });
+        };
+        walk('');
+        Object.keys(result).forEach((key) => result[key].sort());
+        return result;
     }
 
     static escapeRegExp(string) {

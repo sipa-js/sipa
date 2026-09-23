@@ -8,15 +8,24 @@ directly, without flags it asks interactively. `--dry-run` shows what would be r
 changing anything.
 
 **`sipa update` / `sipa u`** — update Sipa in the current project. Checks the npm registry for a
-newer CLI, then copies the vendored libs into `app/assets/lib/`, updates the `sipa` version in
-your `package.json`, and runs any pending migrations. Flags: `--check` (only report, exit 1 when
-something is pending), `--project` (skip the registry check, update against the installed CLI).
+newer CLI, then copies the vendored libs into `app/assets/lib/`, adds missing library entries to
+your `app/index.html`, updates the `sipa` version in your `package.json`, and runs any pending
+migrations. Every replaced and added file is listed, so you see exactly what changed. Nothing is
+ever deleted: files below `app/assets/lib/` that are not part of the template stay untouched, and
+existing `index.html` entries are never removed. Flags: `--check` (only report, exit 1 when
+something is pending), `--dry-run` (show what would change without changing anything),
+`--project` (skip the registry check, update against the installed CLI).
 
 ## Migrations
 
 Projects now track which Sipa version they were created or last migrated with in `sipa_version`
 inside `sipa.json`. Future breaking changes to the project skeleton will ship migration scripts
 in `lib/migrations/` that `sipa update` runs automatically — no more manual migration steps.
+
+`sipa update` always writes the current version into `sipa_version` when it finishes, also when
+there was no migration to run. Projects created before this field existed get it filled in from
+the version found in `app/assets/lib/sipa/sipa.js`. If your project is newer than the installed
+CLI, `sipa update` now warns you that it is about to downgrade the libraries.
 
 ## Fixes
 

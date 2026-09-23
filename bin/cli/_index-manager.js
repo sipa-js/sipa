@@ -11,18 +11,56 @@ const SipaHelper = require('./../../src/sipa/tools/sipa-helper');
 
 class SipaCliIndexManager {
     /**
-     * Add entry inside index.html at the end of the given section
+     * Add entry inside index.html at the given position of a section
+     *
+     * By default the entry is appended at the end of the section. Pass 'after' to
+     * control the position, which matters where load order is relevant, e.g. every
+     * library of the LIB-JS section has to be loaded before sipa.js.
      *
      * @param {string} section name of the section, e.g. 'ASSET-JS' or 'PAGE-CSS'
      * @param {string} path to the asset file
+     * @param {Object} options
+     * @param {string|null} options.after insert behind the entry of this path, null inserts at the beginning of the section. Omit to append at the end.
      */
-    static appendEntry(section, path) {
+    static appendEntry(section, path, options = {}) {
         const self = SipaCliIndexManager;
         const tag_name = self._makeTag(path, {type: self._getAssetTypeBySection(section)});
-        const section_close_tag_regex = new RegExp(`(\\s*)\\<\\!\\-\\-\\s*\\/${LuckyCase.toUpperCase(section)}\\s*\\-\\-\\>`, "gm");
         let index_content = SipaCliTools.readProjectIndexFile();
-        index_content = index_content.replace(section_close_tag_regex, "$1" + tag_name + index_content.match(section_close_tag_regex));
+        if (Object.prototype.hasOwnProperty.call(options, 'after')) {
+            index_content = self._insertTag(index_content, section, tag_name, options.after);
+        } else {
+            const section_close_tag_regex = new RegExp(`(\\s*)\\<\\!\\-\\-\\s*\\/${LuckyCase.toUpperCase(section)}\\s*\\-\\-\\>`, "gm");
+            index_content = index_content.replace(section_close_tag_regex, "$1" + tag_name + index_content.match(section_close_tag_regex));
+        }
         SipaCliTools.writeProjectIndexFile(index_content);
+    }
+
+    /**
+     * Insert a tag behind the entry of after_path, or at the beginning of the section when after_path is null
+     *
+     * @param {string} index_content
+     * @param {string} section
+     * @param {string} tag_name ready made tag to insert
+     * @param {string|null} after_path
+     * @returns {string} new index content
+     * @private
+     */
+    static _insertTag(index_content, section, tag_name, after_path) {
+        const self = SipaCliIndexManager;
+        if (after_path) {
+            const escaped_path = SipaCliTools.escapeRegExp(after_path);
+            // match the whole line of the predecessor, to reuse its indentation
+            const predecessor_regex = new RegExp(`^([ \\t]*)(.*(?:src|href)="${escaped_path}".*)$`, 'm');
+            const match = index_content.match(predecessor_regex);
+            if (match) {
+                return index_content.replace(predecessor_regex, `${match[1]}${match[2]}\n${match[1]}${tag_name}`);
+            }
+            // predecessor is not present, fall back to the beginning of the section
+        }
+        const section_open_tag_regex = new RegExp(`^([ \\t]*)(\\<\\!\\-\\-\\s*${LuckyCase.toUpperCase(section)}\\s*\\-\\-\\>)$`, 'm');
+        const open_match = index_content.match(section_open_tag_regex);
+        if (!open_match) throw `Could not find section '${section}' in index.html`;
+        return index_content.replace(section_open_tag_regex, `${open_match[1]}${open_match[2]}\n${open_match[1]}${tag_name}`);
     }
 
     /**
@@ -86,11 +124,12 @@ class SipaCliIndexManager {
     /**
      * Get list of all stylesheet entries in index.html
      *
+     * @param {string|undefined} html_path=null optionally provide path to an html, otherwise it will be read from project index.html
      * @returns {Array<String>}
      */
-    static getStyleEntries() {
+    static getStyleEntries(html_path = undefined) {
         const self = SipaCliIndexManager;
-        let index_content = SipaCliTools.readProjectIndexFile();
+        let index_content = html_path ? File.read(html_path) : SipaCliTools.readProjectIndexFile();
         return [...index_content.matchAll(self.style_tag_regex)].map((e) => {
             return e[1];
         });
