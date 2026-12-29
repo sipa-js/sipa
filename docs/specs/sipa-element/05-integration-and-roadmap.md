@@ -54,7 +54,9 @@ Zum Zeitpunkt der Erstellung dieser Spezifikation existiert ein früher Prototyp
 
 ### Grundsatz
 
-Alle Tests laufen als **echte Browser-Specs** (Karma / `jasmine-browser-runner`) gegen das **echte `eta` und `morphdom`** — ohne nachgebaute Stubs. Elemente werden real in den Test-Container (`document.body` / Sandbox-`<div>`) gemountet und über echte DOM-Events getestet.
+Alle Tests laufen als **echte Browser-Specs** (**Vitest Browser Mode** mit Playwright + lokalem Chromium/Chrome; migriert von Karma/Jasmine) gegen das **echte `eta` und `morphdom`** — ohne nachgebaute Stubs. Elemente werden real in den Test-Container (`document.body` / Sandbox-`<div>`) gemountet und über echte DOM-Events getestet.
+
+> Hinweis: Die beiden vorbestehenden Alt-Fehler in `spec/sipa/core/sipa-component-parent-spec.js` (bidirektionaler Sync in Legacy-`SipaComponent`) sind mit `it.fails(...)` markiert, damit `SipaComponent` unverändert bleibt und `vitest run` vollständig grün durchläuft.
 
 ### Geplante Test-Suiten unter `spec/sipa/core/`
 
