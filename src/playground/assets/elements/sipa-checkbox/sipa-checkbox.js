@@ -28,6 +28,7 @@ class SipaCheckbox extends SipaElement {
     }
 
     disconnectedCallback() {
+        super.disconnectedCallback();
         this.removeEventListener('click', this._onHostClick);
         this.removeEventListener('keydown', this._onHostKeyDown);
     }
@@ -74,7 +75,7 @@ class SipaCheckbox extends SipaElement {
         const checked = this.hasAttribute('checked');
 
         if(this.state.checked !== checked) {
-            this.setState({ checked }, false);
+            this.update({ checked });
         }
 
         this._syncAccessibility();
@@ -100,7 +101,7 @@ class SipaCheckbox extends SipaElement {
         this._syncFromAttributes();
 
         if(shouldBubble && hasChanged) {
-            this._emitChange();
+            this.emit('change', { ...this.state });
         }
     }
 
