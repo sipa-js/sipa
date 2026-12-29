@@ -1,19 +1,21 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaComponentSipaListSpec = {};
+let SipaComponentSipaListSpec = {};
 SipaComponentSipaListSpec.options = {};
 
 //----------------------------------------------------------------------------------------------------
 
-class ListComponent extends SipaComponent {
+let ListComponent = class extends SipaComponent {
 }
 
 SipaComponent.registerComponent(ListComponent);
+window.ListComponent = ListComponent;
 
-class ListItemComponent extends SipaComponent {
+let ListItemComponent = class extends SipaComponent {
 }
 
 SipaComponent.registerComponent(ListItemComponent);
+window.ListItemComponent = ListItemComponent;
 
 //----------------------------------------------------------------------------------------------------
 
@@ -28,7 +30,7 @@ describe('SipaComponent', () => {
     });
     describe('sipa-list items', () => {
         beforeAll(() => {
-            ListComponent = class extends SipaComponent {
+            ListComponent = window.ListComponent = class ListComponent extends SipaComponent {
                 constructor(data = {}, opts = {}) {
                     data.list ??= [];
                     super(data, opts);
@@ -48,7 +50,7 @@ describe('SipaComponent', () => {
                 }
             }
 
-            ListItemComponent = class extends SipaComponent {
+            ListItemComponent = window.ListItemComponent = class ListItemComponent extends SipaComponent {
                 constructor(data = {}, opts = {}) {
                     data.name ??= "default";
                     super(data, opts);
@@ -65,25 +67,25 @@ describe('SipaComponent', () => {
         it('add 3 items, remove 1 by destroy(), add 2 again', function () {
             const comp = new ListComponent();
             const match1 = `<list-component sipa-id="[0-9]+">List<div class="list-container" sipa-list="list"></div></list-component>`;
-            expect(comp.html()).toMatch(match1);
+            expect(comp.html()).toMatch(new RegExp(match1));
             expect(comp.childrenAliases().length).toEqual(0);
             comp.addItem("item 1A");
             comp.addItem("item 2A");
             comp.addItem("item 3A");
             const match2 = `<list-component sipa-id="[0-9]+">List<div class="list-container" sipa-list="list"><list-item-component sipa-id="[0-9]+">item 1A</list-item-component><list-item-component sipa-id="[0-9]+">item 2A</list-item-component><list-item-component sipa-id="[0-9]+">item 3A</list-item-component></div></list-component>`;
-            expect(comp.html()).toMatch(match2);
+            expect(comp.html()).toMatch(new RegExp(match2));
             expect(comp.childrenAliases().length).toEqual(3);
             comp.children().item_1.destroy();
             const match3 = `<list-component sipa-id="[0-9]+">List<div class="list-container" sipa-list="list"><list-item-component sipa-id="[0-9]+">item 1A</list-item-component><list-item-component sipa-id="[0-9]+">item 3A</list-item-component></div></list-component>`;
-            expect(comp.html()).toMatch(match3);
+            expect(comp.html()).toMatch(new RegExp(match3));
             comp.addItem("item 4A");
             comp.addItem("item 5A");
             const match4 = `<list-component sipa-id="[0-9]+">List<div class="list-container" sipa-list="list"><list-item-component sipa-id="[0-9]+">item 1A</list-item-component><list-item-component sipa-id="[0-9]+">item 3A</list-item-component><list-item-component sipa-id="[0-9]+">item 4A</list-item-component><list-item-component sipa-id="[0-9]+">item 5A</list-item-component></div></list-component>`;
-            expect(comp.html()).toMatch(match4);
+            expect(comp.html()).toMatch(new RegExp(match4));
             expect(comp.childrenAliases().length).toEqual(4);
         });
         it('keeps correct references of sipa-list children', function () {
-            ListItemComponent = class extends SipaComponent {
+            ListItemComponent = window.ListItemComponent = class ListItemComponent extends SipaComponent {
                 constructor(data = {}, opts = {}) {
                     data.name ??= "default";
                     data.id ??= "0";

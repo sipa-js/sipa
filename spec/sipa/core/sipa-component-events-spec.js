@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaComponentEventsSpec = {};
+let SipaComponentEventsSpec = {};
 SipaComponentEventsSpec.options = {};
 
 //----------------------------------------------------------------------------------------------------
@@ -45,6 +45,7 @@ class ParentListComponent extends SipaComponent {
     }
 }
 SipaComponent.registerComponent(ParentListComponent);
+window.ParentListComponent = ParentListComponent;
 
 //----------------------------------------------------------------------------------------------------
 
@@ -74,6 +75,7 @@ class ChildItemComponent extends SipaComponent {
     }
 }
 SipaComponent.registerComponent(ChildItemComponent);
+window.ChildItemComponent = ChildItemComponent;
 
 //----------------------------------------------------------------------------------------------------
 

@@ -1,18 +1,21 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaEventsSpec = {};
+let SipaEventsSpec = {};
 SipaEventsSpec.options = {};
 
 //----------------------------------------------------------------------------------------------------
 
 describe('SipaEvents', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
     beforeEach(() => {
     });
     describe('.create', () => {
         beforeEach(() => {
         });
         it('creates an event without event name', function () {
-            expect(() => { new SipaEvents(); }).toThrowError();
+            expect(() => { new SipaEvents(); }).toThrow();
         });
         it('creates an event with one event name', function () {
             expect((new SipaEvents("gorki"))._valid_event_names).toEqual(["gorki"]);
@@ -21,10 +24,10 @@ describe('SipaEvents', () => {
             expect((new SipaEvents("gorki", "borki", "sorki"))._valid_event_names).toEqual(["gorki","borki","sorki"]);
         });
         it('creates an event with two identical event names', function () {
-            expect(() => { new SipaEvents("gorki", "gorki"); }).toThrowError();
+            expect(() => { new SipaEvents("gorki", "gorki"); }).toThrow();
         });
         it('creates an event without event name by Array', function () {
-            expect(() => { new SipaEvents(); }).toThrowError();
+            expect(() => { new SipaEvents(); }).toThrow();
         });
         it('creates an event with one event name by Array', function () {
             expect((new SipaEvents(["gorki5"]))._valid_event_names).toEqual(["gorki5"]);
@@ -36,23 +39,29 @@ describe('SipaEvents', () => {
             expect((new SipaEvents(["gorki", ["borki"], ["sorki"]]))._valid_event_names).toEqual(["gorki", "borki", "sorki"]);
         });
         it('creates an event with two identical event names by Array', function () {
-            expect(() => { new SipaEvents(["gorki", "gorki"])}).toThrowError();
+            expect(() => { new SipaEvents(["gorki", "gorki"])}).toThrow();
         });
         it('creates an event with two identical event names by nested Array', function () {
-            expect(() => { new SipaEvents(["gorki", ["gorki"]]) }).toThrowError();
+            expect(() => { new SipaEvents(["gorki", ["gorki"]]) }).toThrow();
         });
     });
     describe('.subscribe', () => {
         beforeEach(() => {
         });
-        it('subscribes and triggers an event with several parameters once', function (done) {
-            const event = new SipaEvents('clicky', 'testy');
-            event.subscribe('clicky', (param1, param2) => {
-                expect(param1).toEqual([5, 4, 3]);
-                expect(param2).toEqual("Gorki");
-                done();
+        it('subscribes and triggers an event with several parameters once', async () => {
+            await new Promise((resolve, reject) => {
+                const event = new SipaEvents('clicky', 'testy');
+                event.subscribe('clicky', (param1, param2) => {
+                    try {
+                        expect(param1).toEqual([5, 4, 3]);
+                        expect(param2).toEqual("Gorki");
+                        resolve();
+                    } catch (err) {
+                        reject(err);
+                    }
+                });
+                event.trigger('clicky', [[5, 4, 3], "Gorki"]);
             });
-            event.trigger('clicky', [[5, 4, 3], "Gorki"]);
         });
         it('subscribes and triggers an event several times with different functions', function () {
             const event = new SipaEvents('several');
@@ -79,7 +88,7 @@ describe('SipaEvents', () => {
         });
         it('subscribes an event that is not valid', function () {
             const event = new SipaEvents('valid1');
-            expect(() => { event.subscribe("invalid1") }).toThrowError(Error);
+            expect(() => { event.subscribe("invalid1") }).toThrow(Error);
         });
         it('subscribes an event that is not triggered', function () {
             const event = new SipaEvents('subscribe77');
@@ -93,7 +102,7 @@ describe('SipaEvents', () => {
     describe('.trigger', () => {
         it('triggers an event that is not valid', function () {
             const event = new SipaEvents('valid2');
-            expect(() => { event.trigger("invalid2") }).toThrowError(Error);
+            expect(() => { event.trigger("invalid2") }).toThrow(Error);
         });
         it('triggers an event that is subscribed', function () {
             const event = new SipaEvents('trigger2');
@@ -104,7 +113,7 @@ describe('SipaEvents', () => {
         });
         it('triggers an event that is not subscribed', function () {
             const event = new SipaEvents('trigger3');
-            expect(() => { event.trigger("trigger3"); }).not.toThrowError();
+            expect(() => { event.trigger("trigger3"); }).not.toThrow();
         });
     });
     describe('.unsubscribe', () => {
@@ -123,13 +132,13 @@ describe('SipaEvents', () => {
         });
         it('unsubscribes an event that is invalid', function () {
             const event = new SipaEvents("sub2");
-            spyOn(console, "warn");
+            vi.spyOn(console, "warn");
             event.unsubscribe("sub2", () => {});
             expect(console.warn).toHaveBeenCalled();
         });
         it('unsubscribes an event with invalid callback', function () {
             const event = new SipaEvents("sub3");
-            spyOn(console, "warn");
+            vi.spyOn(console, "warn");
             event.subscribe("sub3", () => { console.log("some callback"); });
             event.unsubscribe("sub3", () => {});
             expect(console.warn).toHaveBeenCalled();
@@ -167,13 +176,13 @@ describe('SipaEvents', () => {
     });
     describe('.constructor', () => {
         it('creates a new event with one valid event', function () {
-            expect(() => { new SipaEvents('valid_one'); }).not.toThrowError(Error);
+            expect(() => { new SipaEvents('valid_one'); }).not.toThrow(Error);
         });
         it('creates a new event with three valid events', function () {
-            expect(() => { new SipaEvents('valid_one', 'valid_two', 'valid_three'); }).not.toThrowError(Error);
+            expect(() => { new SipaEvents('valid_one', 'valid_two', 'valid_three'); }).not.toThrow(Error);
         });
         it('creates a new event without a valid event', function () {
-            expect(() => { new SipaEvents(); }).toThrowError(Error);
+            expect(() => { new SipaEvents(); }).toThrow(Error);
         });
     });
 });

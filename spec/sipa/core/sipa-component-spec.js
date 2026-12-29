@@ -1,31 +1,33 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaComponentSpec = {};
+let SipaComponentSpec = {};
 SipaComponentSpec.options = {};
 
 //----------------------------------------------------------------------------------------------------
 
-class SpecChildComponent extends SipaComponent {
+let SpecChildComponent = class extends SipaComponent {
 }
 
 SipaComponent.registerComponent(SpecChildComponent);
+window.SpecChildComponent = SpecChildComponent;
 
-class SpecOneComponent extends SipaComponent {
+let SpecOneComponent = class extends SipaComponent {
 }
 
 SipaComponent.registerComponent(SpecOneComponent);
+window.SpecOneComponent = SpecOneComponent;
 
 //----------------------------------------------------------------------------------------------------
 
 describe('SipaComponent', () => {
     beforeEach(() => {
-        SpecOneComponent = class extends SipaComponent {
+        SpecOneComponent = window.SpecOneComponent = class SpecOneComponent extends SipaComponent {
             static template = () => {
                 return `<spec-one-component><spec-child-component sipa-alias="mychild" name="'Franz'"></spec-child-component></spec-one-component>`;
             }
         }
 
-        SpecChildComponent = class extends SipaComponent {
+        SpecChildComponent = window.SpecChildComponent = class SpecChildComponent extends SipaComponent {
             constructor(data, options) {
                 data ??= {};
                 data.name ??= "Default";
@@ -52,20 +54,20 @@ describe('SipaComponent', () => {
             expect(compo._data?.mychild?.name).toEqual("Franz");
         });
         it('has no alias for its children', function () {
-            SpecOneComponent = class extends SipaComponent {
+            SpecOneComponent = window.SpecOneComponent = class SpecOneComponent extends SipaComponent {
                 static template = () => {
                     return `<spec-one-component><spec-child-component name="'Franz'"></spec-child-component></spec-one-component>`;
                 }
             }
-            expect(() => { (new SpecOneComponent()).initTemplate()}).toThrowError(SipaComponent.MissingSipaAliasError);
+            expect(() => { (new SpecOneComponent()).initTemplate()}).toThrow(SipaComponent.MissingSipaAliasError);
         });
         it('has duplicate alias for its children', function () {
-            SpecOneComponent = class extends SipaComponent {
+            SpecOneComponent = window.SpecOneComponent = class SpecOneComponent extends SipaComponent {
                 static template = () => {
                     return `<spec-one-component><spec-child-component sipa-alias="lol"></spec-child-component><spec-child-component sipa-alias="lol"></spec-child-component></spec-one-component>`;
                 }
             }
-            expect(() => { (new SpecOneComponent()).initTemplate()}).toThrowError(SipaComponent.DuplicateSipaAliasError);
+            expect(() => { (new SpecOneComponent()).initTemplate()}).toThrow(SipaComponent.DuplicateSipaAliasError);
         });
     });
     describe('.html', () => {
@@ -73,7 +75,7 @@ describe('SipaComponent', () => {
         });
         it('has a rendered html template with nested children', function () {
             const compo = new SpecOneComponent();
-            expect(compo.html()).toMatch(`<spec-one-component sipa-id="[0-9]+"><spec-child-component sipa-id="[0-9]+">Franz<\\/spec-child-component><\\/spec-one-component>`);
+            expect(compo.html()).toMatch(new RegExp(`<spec-one-component sipa-id="[0-9]+"><spec-child-component sipa-id="[0-9]+">Franz<\\/spec-child-component><\\/spec-one-component>`));
         });
     });
     describe('.node', () => {
@@ -81,7 +83,7 @@ describe('SipaComponent', () => {
         });
         it('has a rendered node template with nested children', function () {
             const compo = new SpecOneComponent();
-            expect(compo.node().outerHTML).toMatch(`<spec-one-component sipa-id="[0-9]+"><spec-child-component sipa-id="[0-9]+">Franz<\\/spec-child-component><\\/spec-one-component>`);
+            expect(compo.node().outerHTML).toMatch(new RegExp(`<spec-one-component sipa-id="[0-9]+"><spec-child-component sipa-id="[0-9]+">Franz<\\/spec-child-component><\\/spec-one-component>`));
         });
     });
     describe('.append', () => {
@@ -93,7 +95,7 @@ describe('SipaComponent', () => {
             const compo = new SpecOneComponent();
             compo.append("playground");
             const html = document.querySelector("playground").outerHTML;
-            expect(html).toMatch(`<playground><div class="first"></div><spec-one-component sipa-id="[0-9]+"><spec-child-component sipa-id="[0-9]+">Franz</spec-child-component></spec-one-component></playground>`);
+            expect(html).toMatch(new RegExp(`<playground><div class="first"></div><spec-one-component sipa-id="[0-9]+"><spec-child-component sipa-id="[0-9]+">Franz</spec-child-component></spec-one-component></playground>`));
         });
     });
     describe('.prepend', () => {
@@ -105,7 +107,7 @@ describe('SipaComponent', () => {
             const compo = new SpecOneComponent();
             compo.prepend("playground");
             const html = document.querySelector("playground").outerHTML;
-            expect(html).toMatch(`<playground><spec-one-component sipa-id="[0-9]+"><spec-child-component sipa-id="[0-9]+">Franz</spec-child-component></spec-one-component><div class="last"></div></playground>`);
+            expect(html).toMatch(new RegExp(`<playground><spec-one-component sipa-id="[0-9]+"><spec-child-component sipa-id="[0-9]+">Franz</spec-child-component></spec-one-component><div class="last"></div></playground>`));
         });
     });
     describe('.replaceWith', () => {
@@ -117,7 +119,7 @@ describe('SipaComponent', () => {
             const compo = new SpecOneComponent();
             compo.replaceWith(".replacer");
             const html = document.querySelector("playground").outerHTML;
-            expect(html).toMatch(`<playground><spec-one-component sipa-id="[0-9]+"><spec-child-component sipa-id="[0-9]+">Franz</spec-child-component></spec-one-component></playground>`);
+            expect(html).toMatch(new RegExp(`<playground><spec-one-component sipa-id="[0-9]+"><spec-child-component sipa-id="[0-9]+">Franz</spec-child-component></spec-one-component></playground>`));
         });
     });
     describe('.alias', () => {
@@ -410,19 +412,19 @@ describe('SipaComponent', () => {
             compo.destroy();
             expect(compo.isDestroyed()).toEqual(true);
             expect(document.querySelectorAll(selector).length).toEqual(0);
-            expect(() => { compo.selector() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.append("playground")() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.prepend("playground")() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.replaceWith("playground")() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.update() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.element() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.node() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.html() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.hide() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.show() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.addClass("suppe") }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.removeClass("suppe") }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.isVisible() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.selector() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.append("playground")() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.prepend("playground")() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.replaceWith("playground")() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.update() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.element() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.node() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.html() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.hide() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.show() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.addClass("suppe") }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.removeClass("suppe") }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.isVisible() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
         });
         it('destroys appended element', function () {
             const compo = new SpecChildComponent();
@@ -433,9 +435,9 @@ describe('SipaComponent', () => {
             compo.destroy();
             expect(compo.isDestroyed()).toEqual(true);
             expect(document.querySelectorAll(selector).length).toEqual(0);
-            expect(() => { compo.append("playground")() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.update() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
-            expect(() => { compo.element() }).toThrowError(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.append("playground")() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.update() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
+            expect(() => { compo.element() }).toThrow(SipaComponent.InstanceAlreadyDestroyedError);
         });
         it('destroy instances and list is empty after', function () {
             expect(SipaComponent._component_instances.length).toEqual(0);

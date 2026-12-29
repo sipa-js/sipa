@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaHooksSpec = {};
+let SipaHooksSpec = {};
 SipaHooksSpec.options = {};
 
 SipaHooksSpec.layout = null;
@@ -58,88 +58,72 @@ describe('SipaHooks', () => {
     describe('Layout', () => {
         beforeEach(() => {
         });
-        it('no layout destroy happens on first page load', function (done) {
+        it('no layout destroy happens on first page load', async () => {
             expect(SipaHooksSpec.destroy_layout).toEqual(undefined);
             SipaPage.load("test");
-            setTimeout(() => {
-                expect(SipaPage.currentPageId()).toEqual("test");
-                expect(SipaHooksSpec.destroy_layout).toEqual(undefined);
-                done();
-            }, 222);
+            await new Promise((resolve) => setTimeout(resolve, 222));
+            expect(SipaPage.currentPageId()).toEqual("test");
+            expect(SipaHooksSpec.destroy_layout).toEqual(undefined);
         });
-        it('check layout init after first page load', function (done) {
+        it('check layout init after first page load', async () => {
             expect(SipaHooksSpec.init_layout).toEqual(undefined);
             SipaPage.load("test");
-            setTimeout(() => {
-                expect(SipaPage.currentPageId()).toEqual("test");
-                expect(SipaHooksSpec.init_layout).toEqual("init_layout");
-                done();
-            }, 222);
+            await new Promise((resolve) => setTimeout(resolve, 222));
+            expect(SipaPage.currentPageId()).toEqual("test");
+            expect(SipaHooksSpec.init_layout).toEqual("init_layout");
         });
-        it('layout destroy happened after loading second page load', function (done) {
+        it('layout destroy happened after loading second page load', async () => {
             expect(SipaHooksSpec.destroy_layout).toEqual(undefined);
             SipaPage.load("test");
-            setTimeout(() => {
-                SipaPage.load("sample");
-                setTimeout(() => {
-                    expect(SipaPage.currentPageId()).toEqual("sample");
-                    expect(SipaHooksSpec.destroy_layout).toEqual("destroy_layout");
-                    done();
-                }, 222);
-            }, 222);
+            await new Promise((resolve) => setTimeout(resolve, 222));
+            SipaPage.load("sample");
+            await new Promise((resolve) => setTimeout(resolve, 222));
+            expect(SipaPage.currentPageId()).toEqual("sample");
+            expect(SipaHooksSpec.destroy_layout).toEqual("destroy_layout");
         });
     });
     describe('Page', () => {
         beforeEach(() => {
         });
-        it('check page init after first page load', function (done) {
+        it('check page init after first page load', async () => {
             expect(SipaHooksSpec.init_page).toEqual(undefined);
             SipaPage.load("test");
-            setTimeout(() => {
-                expect(SipaPage.currentPageId()).toEqual("test");
-                expect(SipaHooksSpec.init_page).toEqual("init_page");
-                done();
-            }, 3000);
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+            expect(SipaPage.currentPageId()).toEqual("test");
+            expect(SipaHooksSpec.init_page).toEqual("init_page");
         });
-        it('no page destroy happens on first page load', function (done) {
+        it('no page destroy happens on first page load', async () => {
             expect(SipaHooksSpec.destroy_page).toEqual(undefined);
             SipaPage.load("test");
-            setTimeout(() => {
-                expect(SipaPage.currentPageId()).toEqual("test");
-                expect(SipaHooksSpec.destroy_page).toEqual(undefined);
-                done();
-            }, 300);
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            expect(SipaPage.currentPageId()).toEqual("test");
+            expect(SipaHooksSpec.destroy_page).toEqual(undefined);
         });
-        it('page destroy happened after loading second page load', function (done) {
+        it('page destroy happened after loading second page load', async () => {
             expect(SipaHooksSpec.destroy_page).toEqual(undefined);
             SipaPage.load("test");
             setTimeout(() => {
                 SipaPage.load("sample");
             });
-            setTimeout(() => {
-                expect(SipaPage.currentPageId()).toEqual("sample");
-                expect(SipaHooksSpec.destroy_page).toEqual("destroy_page");
-                done();
-            }, 600);
+            await new Promise((resolve) => setTimeout(resolve, 600));
+            expect(SipaPage.currentPageId()).toEqual("sample");
+            expect(SipaHooksSpec.destroy_page).toEqual("destroy_page");
         });
     });
     describe('HookOrder', () => {
         beforeEach(() => {
         });
-        it('checks order of hook events', function (done) {
+        it('checks order of hook events', async () => {
             SipaHooksSpec.order = [];
             SipaPage.load("test");
-            setTimeout(() => {
-                expect(SipaPage.currentPageId()).toEqual("test");
-                expect(SipaHooksSpec.order).toEqual(["init_layout","init_page","show_page"]);
-                SipaHooksSpec.order = [];
-                SipaPage.load("sample");
-                setTimeout(() => {
-                    expect(SipaPage.currentPageId()).toEqual("sample");
-                    expect(SipaHooksSpec.order).toEqual(["destroy_page","destroy_layout","init_layout","init_page","show_page"]);
-                    done();
-                }, 444);
-            }, 444);
+            await new Promise((resolve) => setTimeout(resolve, 444));
+            expect(SipaPage.currentPageId()).toEqual("test");
+            expect(SipaHooksSpec.order).toEqual(["init_layout","init_page","show_page"]);
+            SipaHooksSpec.order = [];
+            SipaPage.load("sample");
+            await new Promise((resolve) => setTimeout(resolve, 444));
+            expect(SipaPage.currentPageId()).toEqual("sample");
+            expect(SipaHooksSpec.order).toEqual(["destroy_page","destroy_layout","init_layout","init_page","show_page"]);
         });
     });
 });

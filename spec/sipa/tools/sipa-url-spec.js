@@ -1,11 +1,15 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaUrlSpec = {};
+let SipaUrlSpec = {};
 SipaUrlSpec.options = {};
 
 //----------------------------------------------------------------------------------------------------
 
 describe('SipaUrl', () => {
+    const originalHref = window.location.href;
+    afterAll(() => {
+        window.history.replaceState(null, '', originalHref);
+    });
     beforeEach(() => {
         SipaUrl.resetParams();
         SipaUrl.removeAnchor();

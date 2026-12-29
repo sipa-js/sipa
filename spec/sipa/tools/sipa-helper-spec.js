@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaHelperSpec = {};
+let SipaHelperSpec = {};
 SipaHelperSpec.options = {};
 
 //----------------------------------------------------------------------------------------------------
@@ -48,36 +48,36 @@ describe('SipaHelper', () => {
         it('should return true for an array of size 1 containing empty', () => {
             let arr = ["one"];
             delete arr[0];
-            expect(SipaHelper.isArrayContainingEmptyValue(arr)).toBeTrue();
+            expect(SipaHelper.isArrayContainingEmptyValue(arr)).toBe(true);
         });
         it('should return false for an array of size 1 not containing empty', () => {
             let arr = ["one"];
-            expect(SipaHelper.isArrayContainingEmptyValue(arr)).toBeFalse();
+            expect(SipaHelper.isArrayContainingEmptyValue(arr)).toBe(false);
         });
         it('should throw an error for an array not of size 1', () => {
             expect(() => {
                 SipaHelper.isArrayContainingEmptyValue([]);
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.isArrayContainingEmptyValue([1, 2]);
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.isArrayContainingEmptyValue([undefined, undefined]);
-            }).toThrowError();
+            }).toThrow();
         });
         it('should throw an error if value is not an array', () => {
             expect(() => {
                 SipaHelper.isArrayContainingEmptyValue(null);
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.isArrayContainingEmptyValue(42);
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.isArrayContainingEmptyValue("not an array");
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.isArrayContainingEmptyValue({});
-            }).toThrowError();
+            }).toThrow();
         });
     });
     describe('.validateParams()', () => {
@@ -90,7 +90,7 @@ describe('SipaHelper', () => {
                     {param_name: 'param_four', param_value: "a string", expected_type: 'string'},
                     {param_name: 'param_five', param_value: [], expected_type: 'Array'},
                 ]);
-            }).not.toThrowError();
+            }).not.toThrow();
         });
     });
     describe('.throwParamError()', () => {
@@ -149,44 +149,45 @@ describe('SipaHelper', () => {
         it('should throw an error if the parameter is not a string', () => {
             expect(() => {
                 SipaHelper.constantizeString(null);
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.constantizeString(42);
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.constantizeString({});
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.constantizeString([]);
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.constantizeString("");
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.constantizeString(undefined);
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.constantizeString(" ");
-            }).toThrowError();
+            }).toThrow();
             expect(() => {
                 SipaHelper.constantizeString("NotDefinedAnyWhere");
-            }).toThrowError();
+            }).toThrow();
         });
         it('should throw an error if the parameter has invalid characters and so is no valid constant', () => {
             expect(() => {
                 SipaHelper.constantizeString('123invalid');
-            }).toThrowError("Constant '123invalid' is not defined");
+            }).toThrow("Constant '123invalid' is not defined");
             expect(() => {
                 SipaHelper.constantizeString('invalid-constant!');
-            }).toThrowError("Invalid constant 'invalid-constant!'");
+            }).toThrow("Invalid constant 'invalid-constant!'");
         });
         it('should handle numeric strings correctly', () => {
             expect(SipaHelper.constantizeString('222')).toBe(222);
             expect(SipaHelper.constantizeString('222.000')).toBe(222.000);
         });
         it('should handle already constant strings correctly', () => {
-            ALREADY_CONSTANT = "I am already a constant!";
-            expect(SipaHelper.constantizeString('ALREADY_CONSTANT')).toBe(ALREADY_CONSTANT);
+            window.ALREADY_CONSTANT = "I am already a constant!";
+            expect(SipaHelper.constantizeString('ALREADY_CONSTANT')).toBe(window.ALREADY_CONSTANT);
+            delete window.ALREADY_CONSTANT;
         });
     });
 });

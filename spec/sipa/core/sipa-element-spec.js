@@ -31,7 +31,7 @@ describe('SipaElement Core & Lifecycle', () => {
             expect(customElements.get('se-core-custom-name')).toBe(SeCoreExplicitClass);
 
             class InvalidTag extends SipaElement {}
-            expect(() => SipaElement.define(InvalidTag, 'nohyphen')).toThrowError(/hyphen/i);
+            expect(() => SipaElement.define(InvalidTag, 'nohyphen')).toThrow(/hyphen/i);
         });
 
         it('resolves instanceOfElement() strictly by class hierarchy including Text nodes', () => {
