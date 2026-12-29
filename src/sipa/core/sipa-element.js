@@ -43,6 +43,10 @@ class SipaElement extends HTMLElement {
     static _etaInstance = null;
     static _templateCache = new WeakMap();
     static _templateSnapshots = new WeakMap();
+    static _registry = new Map();
+    static _sourceRegistry = new Map();
+    static _classMeta = new WeakMap();
+    static _hmrContext = null;
     static _slotStyleChecked = false;
     static _RESERVED_ATTRS = new Set(['id', 'class', 'style', 'slot', 'hidden', 'tabindex', 'role', 'is']);
 
@@ -78,7 +82,58 @@ class SipaElement extends HTMLElement {
     }
 
     /**
+     * Normalize a script source URL into a pathname key for HMR tracking.
+     *
+     * @param {string} urlPath
+     * @returns {string}
+     * @private
+     */
+    static _normalizeSourcePath(urlPath) {
+        if (!urlPath) {
+            return '';
+        }
+        try {
+            const base = (typeof window !== 'undefined' && window.location && window.location.href)
+                ? window.location.href
+                : 'http://localhost/';
+            return new URL(urlPath, base).pathname;
+        } catch (_err) {
+            return String(urlPath).split('?')[0].split('#')[0];
+        }
+    }
+
+    /**
+     * Register the script source URL of a custom element tag for Hot Reload (HMR).
+     * Automatically invoked by `SipaElement.define()` via `document.currentScript.src`,
+     * and exposed for dynamic scripts and tests.
+     *
+     * @param {string} tagName
+     * @param {string} urlPath
+     * @returns {string} Normalized pathname
+     */
+    static registerSource(tagName, urlPath) {
+        const tag = String(tagName || '').toLowerCase();
+        const normalized = SipaElement._normalizeSourcePath(urlPath);
+        if (!tag || !normalized) {
+            return normalized;
+        }
+        let tags = SipaElement._sourceRegistry.get(normalized);
+        if (!tags) {
+            tags = new Set();
+            SipaElement._sourceRegistry.set(normalized, tags);
+        }
+        tags.add(tag);
+        const cls = SipaElement._registry.get(tag);
+        if (cls && SipaElement._classMeta.has(cls)) {
+            SipaElement._classMeta.get(cls).sourcePath = normalized;
+        }
+        return normalized;
+    }
+
+    /**
      * Register a SipaElement subclass idempotently via customElements.define.
+     * During an active HMR re-evaluation, collects the newly defined class instead
+     * of calling `customElements.define()` a second time.
      *
      * @param {Function} ElementClass
      * @param {string|null} [tagName=null] Optional explicit custom element tag name
@@ -89,11 +144,48 @@ class SipaElement extends HTMLElement {
         if (!name || !name.includes('-')) {
             throw new Error(`Invalid custom element tag name '${name}' for ${ElementClass.name}. Custom element names must contain a hyphen ('-').`);
         }
-        const existing = customElements.get(name);
-        if (existing === ElementClass) {
+
+        if (SipaElement._hmrContext) {
+            SipaElement._hmrContext.defined.push({ tagName: name, ElementClass });
             return ElementClass;
         }
+
+        const scriptSrc = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src)
+            ? SipaElement._normalizeSourcePath(document.currentScript.src)
+            : null;
+
+        const existing = customElements.get(name);
+        if (existing === ElementClass) {
+            SipaElement._registry.set(name, ElementClass);
+            if (scriptSrc) {
+                SipaElement.registerSource(name, scriptSrc);
+            }
+            if (!SipaElement._classMeta.has(ElementClass)) {
+                SipaElement._classMeta.set(ElementClass, {
+                    tagName: name,
+                    sourcePath: scriptSrc,
+                    rawClassSource: Function.prototype.toString.call(ElementClass),
+                    initialObservedAttributes: new Set(ElementClass.observedAttributes || []),
+                    addedObservedAttrs: new Set(),
+                    lastDefaults: SipaElement._deepClone(ElementClass.defaults || {}),
+                });
+            }
+            return ElementClass;
+        }
+
         customElements.define(name, ElementClass);
+        SipaElement._registry.set(name, ElementClass);
+        SipaElement._classMeta.set(ElementClass, {
+            tagName: name,
+            sourcePath: scriptSrc,
+            rawClassSource: Function.prototype.toString.call(ElementClass),
+            initialObservedAttributes: new Set(ElementClass.observedAttributes || []),
+            addedObservedAttrs: new Set(),
+            lastDefaults: SipaElement._deepClone(ElementClass.defaults || {}),
+        });
+        if (scriptSrc) {
+            SipaElement.registerSource(name, scriptSrc);
+        }
         return ElementClass;
     }
 
@@ -376,6 +468,7 @@ class SipaElement extends HTMLElement {
         this._initialSlotBuckets = null;
         this._filledSlots = new Set();
         this._hasParentSlotSource = false;
+        this._hmrAttrObserver = null;
     }
 
     /**
@@ -409,6 +502,11 @@ class SipaElement extends HTMLElement {
             if (typeof this.onConnect === 'function') {
                 this.onConnect();
             }
+        }
+
+        const meta = SipaElement._classMeta.get(this.constructor);
+        if (meta && meta.addedObservedAttrs && meta.addedObservedAttrs.size > 0) {
+            this._ensureHmrAttrObserver(meta.addedObservedAttrs);
         }
     }
 
@@ -860,9 +958,47 @@ class SipaElement extends HTMLElement {
             return;
         }
         this._destroyed = true;
+        if (this._hmrAttrObserver) {
+            this._hmrAttrObserver.disconnect();
+            this._hmrAttrObserver = null;
+        }
         if (typeof this.onDestroy === 'function') {
             this.onDestroy();
         }
+    }
+
+    /**
+     * Dev-only MutationObserver shim for attributes added to `observedAttributes`
+     * via Hot Reload (since browsers only read `observedAttributes` once at define time).
+     *
+     * @param {Set<string>} attrSet
+     * @private
+     */
+    _ensureHmrAttrObserver(attrSet) {
+        if (this._hmrAttrObserver) {
+            this._hmrAttrObserver.disconnect();
+            this._hmrAttrObserver = null;
+        }
+        if (!attrSet || attrSet.size === 0 || typeof MutationObserver !== 'function') {
+            return;
+        }
+        const filter = Array.from(attrSet);
+        this._hmrAttrObserver = new MutationObserver((mutations) => {
+            for (let i = 0; i < mutations.length; i++) {
+                const m = mutations[i];
+                if (m.type === 'attributes' && m.attributeName) {
+                    const nextVal = this.getAttribute(m.attributeName);
+                    if (m.oldValue !== nextVal) {
+                        this.attributeChangedCallback(m.attributeName, m.oldValue, nextVal);
+                    }
+                }
+            }
+        });
+        this._hmrAttrObserver.observe(this, {
+            attributes: true,
+            attributeOldValue: true,
+            attributeFilter: filter,
+        });
     }
 
     /**
@@ -1280,7 +1416,14 @@ class SipaElement extends HTMLElement {
                 if (!belongsToScope(node, scopeRoot) && !belongsToScope(node, toRoot)) {
                     return undefined;
                 }
-                return node.getAttribute('data-key') || node.id || undefined;
+                const explicitKey = node.getAttribute('data-key') || node.id;
+                if (explicitKey) {
+                    return explicitKey;
+                }
+                if (isRootSipaElement && node.tagName === 'SLOT') {
+                    return `__sipa_slot:${node.getAttribute('name') || 'default'}`;
+                }
+                return undefined;
             },
 
             onBeforeNodeAdded(node) {

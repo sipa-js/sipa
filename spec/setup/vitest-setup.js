@@ -52,6 +52,7 @@ const SCRIPTS = [
     'src/sipa/core/sipa-serializer.js',
     'src/sipa/core/sipa-state.js',
     'src/sipa/tools/sipa-env.js',
+    'src/sipa/tools/sipa-hmr.js',
     'src/sipa/tools/sipa-helper.js',
     'src/sipa/tools/sipa-hooks.js',
     'src/sipa/tools/sipa-onsen-hooks.js',

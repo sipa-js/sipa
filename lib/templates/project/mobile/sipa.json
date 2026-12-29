@@ -7,6 +7,11 @@
     "mount": "/",
     "open": true,
     "open_url": "/?example=value",
+    "hot_reload": {
+      "enabled": true,
+      "highlight": true,
+      "error_overlay": true
+    },
     "sass_watch_paths": [
       "assets/style",
       "assets/components",

@@ -56,8 +56,19 @@ class SipaCliServer {
                 let open_url = config?.development_server?.open_url?.trim() || mount;
                 open_param = `--open="${open_url}"`;
             }
+            // hot reload config (defaults: all true)
+            const hot_reload_config = self._hotReloadConfig(config);
+            let hot_reload_params = '';
+            const live_server_cli_source = File.read(live_server_js_path);
+            if (live_server_cli_source.includes('--client-config=')) {
+                if (!hot_reload_config.enabled) {
+                    hot_reload_params += ' --no-hot-reload';
+                }
+                const escaped_client_config = JSON.stringify(hot_reload_config).replace(/"/g, '\\"');
+                hot_reload_params += ` --client-config="${escaped_client_config}"`;
+            }
             // final server command to start server
-            const server_command = `node "${live_server_js_path}" --port=${port} --host=${host} --ignore=lang --mount="${mount}":./${SipaCliTools.projectBaseAppDir()} ${open_param}`;
+            const server_command = `node "${live_server_js_path}" --port=${port} --host=${host} --ignore=lang --ignorePattern="\\\\.scss$" --mount="${mount}":./${SipaCliTools.projectBaseAppDir()} ${open_param}${hot_reload_params}`;
             let server_process = exec(server_command);
             server_process.stdout.on('data', function (data) {
                 console.log(data.toString('utf8'));
@@ -100,13 +111,26 @@ class SipaCliServer {
         return sass_process;
     }
 
+    static _hotReloadConfig(config = null) {
+        const cfg = config || SipaCliTools.readProjectSipaConfig();
+        const raw = cfg?.development_server?.hot_reload || {};
+        return {
+            enabled: raw.enabled !== false,
+            highlight: raw.highlight !== false,
+            error_overlay: raw.error_overlay !== false,
+        };
+    }
+
     static _sectionServerStart() {
         const config = SipaCliTools.readProjectSipaConfig();
+        const hot_reload = SipaCliServer._hotReloadConfig(config);
+        const hot_reload_status = hot_reload.enabled ? chalk.green('enabled') : chalk.yellow('disabled');
         return [
             {
                 header: 'Running live development web server',
                 content: [
                     `Starting live web server listening on {green ${config.development_server.host}} at port {green ${config.development_server.port}}`,
+                    `Hot reload (SipaElement): ${hot_reload_status} (highlight: ${hot_reload.highlight}, error_overlay: ${hot_reload.error_overlay})`,
                     '',
                     'If you want to modify the {green host} or {green port} of the live development web server, edit {green sipa.json} in your project root directory.',
                     '',

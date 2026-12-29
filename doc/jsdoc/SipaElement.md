@@ -46,6 +46,7 @@ Key characteristics:
         * [.destroy()](#SipaElement+destroy) &rarr; [<code>SipaElement</code>](#SipaElement)
     * _static_
         * [.observedAttributes](#SipaElement.observedAttributes) &rarr; <code>Array.&lt;string&gt;</code>
+        * [.registerSource(tagName, urlPath)](#SipaElement.registerSource) &rarr; <code>string</code>
         * [.define(ElementClass, [tagName])](#SipaElement.define) &rarr; <code>function</code>
         * [.tagName()](#SipaElement.tagName) &rarr; <code>string</code>
         * [.instanceOfElement(element)](#SipaElement.instanceOfElement) &rarr; [<code>SipaElement</code>](#SipaElement) \| <code>undefined</code>
@@ -267,10 +268,26 @@ Trigger destruction lifecycle once and remove this element from the DOM.
 ### SipaElement.observedAttributes &rarr; <code>Array.&lt;string&gt;</code>
 Automatically derives observed attribute names (kebab-case and snake_case/lowercase)
 from `static defaults` plus optional `static extraAttributes`.
+<a name="SipaElement.registerSource"></a>
+
+### SipaElement.registerSource(tagName, urlPath) &rarr; <code>string</code>
+Register the script source URL of a custom element tag for Hot Reload (HMR).
+Automatically invoked by `SipaElement.define()` via `document.currentScript.src`,
+and exposed for dynamic scripts and tests.
+
+**Returns**: <code>string</code> - Normalized pathname  
+
+| Param | Type |
+| --- | --- |
+| tagName | <code>string</code> | 
+| urlPath | <code>string</code> | 
+
 <a name="SipaElement.define"></a>
 
 ### SipaElement.define(ElementClass, [tagName]) &rarr; <code>function</code>
 Register a SipaElement subclass idempotently via customElements.define.
+During an active HMR re-evaluation, collects the newly defined class instead
+of calling `customElements.define()` a second time.
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
