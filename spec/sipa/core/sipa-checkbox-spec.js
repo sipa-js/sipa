@@ -101,6 +101,24 @@ describe('SipaCheckbox', () => {
         expect(checkbox.hasAttribute('checked')).toEqual(false);
         expect(checkbox.state.checked).toEqual(false);
     });
+
+    it('unterstützt die .checked-Property (Getter/Setter) und .value()', () => {
+        const checkbox = createCheckbox();
+
+        expect(checkbox.checked).toEqual(false);
+        expect(checkbox.value()).toEqual(false);
+
+        checkbox.checked = true;
+        expect(checkbox.hasAttribute('checked')).toEqual(true);
+        expect(checkbox.checked).toEqual(true);
+        expect(checkbox.state.checked).toEqual(true);
+        expect(checkbox.value()).toEqual(true);
+
+        checkbox.checked = false;
+        expect(checkbox.hasAttribute('checked')).toEqual(false);
+        expect(checkbox.checked).toEqual(false);
+        expect(checkbox.state.checked).toEqual(false);
+    });
 });
 
 //----------------------------------------------------------------------------------------------------

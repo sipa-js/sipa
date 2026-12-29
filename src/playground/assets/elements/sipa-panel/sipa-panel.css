@@ -1,0 +1,27 @@
+sipa-panel {
+    display: block;
+    max-width: 34rem;
+}
+
+sipa-panel .sipa-panel__container {
+    border: 1px solid #94a3b8;
+    border-radius: 0.375rem;
+    overflow: hidden;
+}
+
+sipa-panel .sipa-panel__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    background: #e2e8f0;
+}
+
+sipa-panel .sipa-panel__title {
+    margin: 0;
+}
+
+sipa-panel .sipa-panel__body {
+    padding: 0.75rem;
+}

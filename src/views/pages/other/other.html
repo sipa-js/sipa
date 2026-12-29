@@ -1,5 +1,30 @@
-<h1>SipaElement</h1>
-Other page
-<sipa-checkbox></sipa-checkbox>
+<h1>SipaElement Demos</h1>
 
-<list-element></list-element>
+<section>
+    <h2>SipaCheckbox</h2>
+    <p>
+        Standard: <sipa-checkbox></sipa-checkbox>
+        &nbsp;Aktiv: <sipa-checkbox checked></sipa-checkbox>
+        &nbsp;Disabled: <sipa-checkbox disabled checked></sipa-checkbox>
+    </p>
+</section>
+
+<section>
+    <h2>UserProfile &amp; EditableLabel (Data Down, Events Up, optionales <code>data-alias</code>)</h2>
+    <user-profile first-name="Max" last-name="Mustermann"></user-profile>
+</section>
+
+<section>
+    <h2>UserDashboard &amp; UserCard (<code>prop(...)</code> &amp; <code>data-key</code>)</h2>
+    <user-dashboard></user-dashboard>
+</section>
+
+<section>
+    <h2>ListElement (dynamische Liste mit <code>data-key</code>)</h2>
+    <list-element></list-element>
+</section>
+
+<section>
+    <h2>ModdingDemo &amp; SipaPanel (Template-Owned Diffing, <code>data-ignore</code>, <code>data-keep</code>, Slots)</h2>
+    <modding-demo></modding-demo>
+</section>

@@ -1,22 +1,34 @@
-
 class SipaCheckbox extends SipaElement {
 
-    static get observedAttributes() {
-        return ['checked', 'disabled'];
-    }
+    static defaults = {
+        checked: false,
+    };
 
-    constructor() {
-        super();
-        this.state = { checked: false };
+    static extraAttributes = ['disabled'];
+
+    constructor(initialData = {}) {
+        super(initialData);
         this._onHostClick = this._onHostClick.bind(this);
         this._onHostKeyDown = this._onHostKeyDown.bind(this);
         this._defaultTabIndex = null;
     }
 
+    get checked() {
+        return this.hasAttribute('checked');
+    }
+
+    set checked(value) {
+        this.setChecked(value, false);
+    }
+
+    value() {
+        return this.checked;
+    }
+
     connectedCallback() {
         super.connectedCallback();
 
-        if(this._defaultTabIndex === null) {
+        if (this._defaultTabIndex === null) {
             this._defaultTabIndex = this.getAttribute('tabindex') || '0';
         }
 
@@ -34,38 +46,29 @@ class SipaCheckbox extends SipaElement {
     }
 
     attributeChangedCallback(name, oldValue, newValue) {
-        if(oldValue !== newValue && (name === 'checked' || name === 'disabled')) {
-            this._syncFromAttributes();
-        }
-    }
-
-    onInternalChange(e) {
-        if(e.target.tagName === 'INPUT' && e.target.type === 'checkbox') {
-            this.setChecked(e.target.checked, true);
+        super.attributeChangedCallback(name, oldValue, newValue);
+        if (oldValue !== newValue && (name === 'checked' || name === 'disabled')) {
+            this._syncAccessibility();
         }
     }
 
     _onHostClick(e) {
-        if(this.hasAttribute('disabled')) {
+        if (this.hasAttribute('disabled')) {
             return;
         }
-
-        if(e.target.tagName === 'INPUT' && e.target.type === 'checkbox') {
+        if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'checkbox') {
             return;
         }
-
         this.toggleChecked();
     }
 
     _onHostKeyDown(e) {
-        if(this.hasAttribute('disabled') || e.repeat) {
+        if (this.hasAttribute('disabled') || e.repeat) {
             return;
         }
-
         const isSpace = e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space';
         const isEnter = e.key === 'Enter' || e.code === 'Enter';
-
-        if(isSpace || isEnter) {
+        if (isSpace || isEnter) {
             e.preventDefault();
             this.toggleChecked();
         }
@@ -73,11 +76,9 @@ class SipaCheckbox extends SipaElement {
 
     _syncFromAttributes() {
         const checked = this.hasAttribute('checked');
-
-        if(this.state.checked !== checked) {
+        if (this.state.checked !== checked) {
             this.update({ checked });
         }
-
         this._syncAccessibility();
     }
 
@@ -86,7 +87,7 @@ class SipaCheckbox extends SipaElement {
         this.setAttribute('aria-checked', this.hasAttribute('checked') ? 'true' : 'false');
         this.setAttribute('aria-disabled', this.hasAttribute('disabled') ? 'true' : 'false');
 
-        if(this.hasAttribute('disabled')) {
+        if (this.hasAttribute('disabled')) {
             this.setAttribute('tabindex', '-1');
         } else {
             this.setAttribute('tabindex', this._defaultTabIndex || '0');
@@ -97,10 +98,19 @@ class SipaCheckbox extends SipaElement {
         const normalizedChecked = !!checked;
         const hasChanged = this.hasAttribute('checked') !== normalizedChecked;
 
-        this.toggleAttribute('checked', normalizedChecked);
-        this._syncFromAttributes();
+        if (hasChanged) {
+            // Use setAttribute/removeAttribute (not toggleAttribute) so OnsenUI's
+            // Custom Elements polyfill also fires attributeChangedCallback synchronously.
+            if (normalizedChecked) {
+                this.setAttribute('checked', '');
+            } else {
+                this.removeAttribute('checked');
+            }
+        } else {
+            this._syncFromAttributes();
+        }
 
-        if(shouldBubble && hasChanged) {
+        if (shouldBubble && hasChanged) {
             this.emit('change', { ...this.state });
         }
     }
@@ -114,8 +124,8 @@ class SipaCheckbox extends SipaElement {
             <span class="checkbox__control" aria-hidden="true">
                 <span class="checkbox__checkmark"></span>
             </span>
-        `
+        `;
     }
 }
 
-customElements.define('sipa-checkbox', SipaCheckbox);
+SipaElement.define(SipaCheckbox);

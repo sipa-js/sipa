@@ -1,0 +1,26 @@
+user-dashboard {
+    display: block;
+    max-width: 34rem;
+}
+
+user-dashboard .user-dashboard__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+user-dashboard .user-dashboard__header h3 {
+    margin: 0;
+}
+
+user-dashboard .user-dashboard__actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+user-dashboard .user-dashboard__grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}

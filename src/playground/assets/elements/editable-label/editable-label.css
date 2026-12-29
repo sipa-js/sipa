@@ -1,0 +1,20 @@
+editable-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+editable-label .editable-label__text {
+    cursor: pointer;
+    border-bottom: 1px dashed #64748b;
+    padding: 0.05rem 0.2rem;
+}
+
+editable-label .editable-label__text:hover {
+    background-color: rgba(59, 130, 246, 0.1);
+}
+
+editable-label .editable-label__input {
+    padding: 0.15rem 0.35rem;
+    font: inherit;
+}

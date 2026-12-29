@@ -1,4 +1,3 @@
-
 :root {
     --sipa-checkbox-size: 1.25rem;
     --sipa-checkbox-radius: 0.25rem;
@@ -41,7 +40,7 @@ sipa-checkbox[disabled] {
     cursor: not-allowed;
 }
 
-.checkbox__control {
+sipa-checkbox .checkbox__control {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -49,7 +48,7 @@ sipa-checkbox[disabled] {
     height: 100%;
 }
 
-.checkbox__checkmark {
+sipa-checkbox .checkbox__checkmark {
     font-size: calc(var(--sipa-checkbox-size) * 0.8);
     line-height: 1;
     opacity: 0;
@@ -57,7 +56,7 @@ sipa-checkbox[disabled] {
     transition: opacity 120ms ease, transform 120ms ease;
 }
 
-.checkbox__checkmark::before {
+sipa-checkbox .checkbox__checkmark::before {
     content: '\2713';
 }
 

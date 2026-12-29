@@ -101,9 +101,9 @@ Alle Tests laufen als **echte Browser-Specs** (Karma / `jasmine-browser-runner`)
   - Alle Kernmechanismen im echten Headless-Chrome-Browser verifiziert (Smoke-Suite `7/7`, `SipaCheckbox` `5/5`, `SipaEvents` `28/28`, `SipaComponent.instanceOfElement` `9/9`).
 - [x] **Phase 3 — Tests**
   - Alle 5 Test-Suiten unter `spec/sipa/core/` umgesetzt (`sipa-element-spec.js`, `sipa-element-props-spec.js`, `sipa-element-morphdom-spec.js`, `sipa-element-slots-spec.js`, modernisiertes `sipa-checkbox-spec.js` mit echtem DOM-Mounting & echten Events) und im Headless Chrome grün (`SipaElement` `21/21`, `SipaCheckbox` `5/5`, `SipaEvents` `28/28`).
-- [ ] **Phase 4 — Demo-Elemente & Playground**
-  - `SipaCheckbox` aufräumen (totes `onInternalChange()` entfernen, doppelten `_syncFromAttributes()`-Aufruf bereinigen, CSS auf `sipa-checkbox` scopen).
-  - Playground-Beispiele gemäß Spec ergänzen: `UserProfile` + `EditableLabel`, `UserDashboard` + `UserCard` (`prop(...)`), dynamische Liste mit `data-key`, `SipaPanel` mit Slots sowie Demo für Workaround-Modding (`classList.add`, `data-ignore`, `data-keep`).
+- [x] **Phase 4 — Demo-Elemente & Playground**
+  - `SipaCheckbox` aufgeräumt (`static defaults` + `static extraAttributes`, totes `onInternalChange()` entfernt, doppelter `_syncFromAttributes()`-Aufruf beseitigt, `setAttribute`/`removeAttribute` statt `toggleAttribute` wegen OnsenUI-Polyfill, `.checked`-Getter/Setter + `value()`, CSS auf `sipa-checkbox` gescoped).
+  - Playground-Beispiele unter `src/playground/assets/elements/` ergänzt und in `src/playground.html` & `src/views/pages/other/other.html` eingebunden: `UserProfile` + `EditableLabel`, `UserDashboard` + `UserCard` (`prop(...)`), dynamisches `ListElement` (`data-key`), `SipaPanel` (Slots) und `ModdingDemo` (Template-Owned Diffing, `data-ignore`, `data-keep`, dynamische Slot-Updates).
 - [ ] **Phase 5 — Doku & CLI**
   - `bin/doc.mjs` um `sipa-element.js` ergänzen.
   - CLI-Generator (`sipa g element` / `e`), `bin/cli/_index-manager.js` und `lib/templates/assets/default/element/` hinzufügen.
