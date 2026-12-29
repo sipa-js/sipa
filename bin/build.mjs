@@ -171,7 +171,7 @@ for (let build_key of Object.keys(builds)) {
     if (fs.existsSync(build.destination_file)) {
         fs.unlinkSync(build.destination_file);
     }
-    console.log(`${chalk.yellow('    - transpile')} ...`);
+    console.log(`${chalk.yellow('    - bundle')} ...`);
     (function buildRawDestinationFile() {
         let final_file = '';
         build.source_files.forEach((source_file) => {

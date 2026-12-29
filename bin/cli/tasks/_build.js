@@ -104,7 +104,7 @@ class SipaCliBuild {
             else if(File.isExisting((yarn_path))) {
                 terser_path = yarn_path;
             } else {
-                throw new Error(`Could not locate sass.js`);
+                throw new Error(`Could not locate terser`);
             }
             const minify_command = `node "${terser_path}" "${final_file_path}" -m -c evaluate=false -o "${final_file_path}"`;
             // workaround for systems with bash if they are run without bin/bash shell path explicitly, e.g. Jenkins runs on /bin/sh by default
