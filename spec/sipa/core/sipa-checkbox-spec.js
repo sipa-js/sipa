@@ -1,21 +1,24 @@
 //----------------------------------------------------------------------------------------------------
 
 describe('SipaCheckbox', () => {
-    let checkbox;
+    let sandbox;
 
     function createCheckbox(attributes = []) {
-        checkbox = document.createElement('sipa-checkbox');
+        const checkbox = document.createElement('sipa-checkbox');
         attributes.forEach((attributeName) => checkbox.setAttribute(attributeName, ''));
-        checkbox.connectedCallback();
+        sandbox.appendChild(checkbox);
         return checkbox;
     }
 
-    afterEach(() => {
-        if(checkbox && typeof checkbox.disconnectedCallback === 'function') {
-            checkbox.disconnectedCallback();
-        }
+    beforeEach(() => {
+        sandbox = document.createElement('div');
+        sandbox.id = 'sipa-checkbox-sandbox';
+        document.body.appendChild(sandbox);
+    });
 
-        checkbox = null;
+    afterEach(() => {
+        sandbox.remove();
+        sandbox = null;
     });
 
     it('synchronisiert Standard-ARIA-Attribute und den initialen State', () => {
@@ -28,7 +31,7 @@ describe('SipaCheckbox', () => {
         expect(checkbox.state.checked).toEqual(false);
     });
 
-    it('setzt und entfernt checked beim Klick und feuert genau ein change-Event je Toggle', () => {
+    it('setzt und entfernt checked beim echten Klick und feuert genau ein change-Event je Toggle', () => {
         const checkbox = createCheckbox();
         const details = [];
 
@@ -36,12 +39,12 @@ describe('SipaCheckbox', () => {
             details.push(event.detail.checked);
         });
 
-        checkbox._onHostClick({ target: { tagName: 'SIPA-CHECKBOX' } });
+        checkbox.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
         expect(checkbox.hasAttribute('checked')).toEqual(true);
         expect(checkbox.getAttribute('aria-checked')).toEqual('true');
         expect(checkbox.state.checked).toEqual(true);
 
-        checkbox._onHostClick({ target: { tagName: 'SIPA-CHECKBOX' } });
+        checkbox.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
         expect(checkbox.hasAttribute('checked')).toEqual(false);
         expect(checkbox.getAttribute('aria-checked')).toEqual('false');
         expect(checkbox.state.checked).toEqual(false);
@@ -49,23 +52,23 @@ describe('SipaCheckbox', () => {
         expect(details).toEqual([true, false]);
     });
 
-    it('toggle per Tastatur mit Leertaste und Enter', () => {
+    it('toggelt per Tastatur mit Leertaste und Enter', () => {
         const checkbox = createCheckbox();
 
-        checkbox._onHostKeyDown({
+        checkbox.dispatchEvent(new KeyboardEvent('keydown', {
             key: ' ',
             code: 'Space',
-            repeat: false,
-            preventDefault() {}
-        });
+            bubbles: true,
+            cancelable: true,
+        }));
         expect(checkbox.hasAttribute('checked')).toEqual(true);
 
-        checkbox._onHostKeyDown({
+        checkbox.dispatchEvent(new KeyboardEvent('keydown', {
             key: 'Enter',
             code: 'Enter',
-            repeat: false,
-            preventDefault() {}
-        });
+            bubbles: true,
+            cancelable: true,
+        }));
         expect(checkbox.hasAttribute('checked')).toEqual(false);
     });
 
@@ -81,19 +84,19 @@ describe('SipaCheckbox', () => {
         expect(checkbox.getAttribute('aria-checked')).toEqual('false');
     });
 
-    it('bleibt bei disabled per Klick und Tastatur unverändert', () => {
+    it('bleibt bei disabled per echtem Klick und Tastatur unverändert', () => {
         const checkbox = createCheckbox(['disabled']);
 
         expect(checkbox.getAttribute('aria-disabled')).toEqual('true');
         expect(checkbox.getAttribute('tabindex')).toEqual('-1');
 
-        checkbox._onHostClick({ target: { tagName: 'SIPA-CHECKBOX' } });
-        checkbox._onHostKeyDown({
+        checkbox.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        checkbox.dispatchEvent(new KeyboardEvent('keydown', {
             key: 'Enter',
             code: 'Enter',
-            repeat: false,
-            preventDefault() {}
-        });
+            bubbles: true,
+            cancelable: true,
+        }));
 
         expect(checkbox.hasAttribute('checked')).toEqual(false);
         expect(checkbox.state.checked).toEqual(false);
@@ -101,4 +104,3 @@ describe('SipaCheckbox', () => {
 });
 
 //----------------------------------------------------------------------------------------------------
-

@@ -99,8 +99,8 @@ Alle Tests laufen als **echte Browser-Specs** (Karma / `jasmine-browser-runner`)
   - `src/sipa/core/sipa-element.js` vollständig auf Basis von [01](./01-overview.md)–[04](./04-slots-and-lifecycle.md) implementiert (`static defaults` Deep-Clone + automatisches `observedAttributes`, Lazy-Eta + Template-Cache + `functionHeader`, Render-Batching/`'frame'`/Trailing-Edge-Throttle mit Cancel-Token, `prop(...)`-Token-Scope-Stack + Detached-`__sipaPendingProps`, Kind-Grenze, Template-Owned Diffing, `data-ignore`/`data-keep`/`data-key`/`id`, Light-DOM-Slots inkl. Strategie 3C, DOM-API, schrittweises `instance(el)`).
   - Minimale Kompatibilitätsanpassung in `src/playground/assets/elements/sipa-checkbox/sipa-checkbox.js` (`update`, `emit`, `super.disconnectedCallback()`).
   - Alle Kernmechanismen im echten Headless-Chrome-Browser verifiziert (Smoke-Suite `7/7`, `SipaCheckbox` `5/5`, `SipaEvents` `28/28`, `SipaComponent.instanceOfElement` `9/9`).
-- [ ] **Phase 3 — Tests**
-  - Die 5 Test-Suiten aus Abschnitt 4 umsetzen und grün bringen.
+- [x] **Phase 3 — Tests**
+  - Alle 5 Test-Suiten unter `spec/sipa/core/` umgesetzt (`sipa-element-spec.js`, `sipa-element-props-spec.js`, `sipa-element-morphdom-spec.js`, `sipa-element-slots-spec.js`, modernisiertes `sipa-checkbox-spec.js` mit echtem DOM-Mounting & echten Events) und im Headless Chrome grün (`SipaElement` `21/21`, `SipaCheckbox` `5/5`, `SipaEvents` `28/28`).
 - [ ] **Phase 4 — Demo-Elemente & Playground**
   - `SipaCheckbox` aufräumen (totes `onInternalChange()` entfernen, doppelten `_syncFromAttributes()`-Aufruf bereinigen, CSS auf `sipa-checkbox` scopen).
   - Playground-Beispiele gemäß Spec ergänzen: `UserProfile` + `EditableLabel`, `UserDashboard` + `UserCard` (`prop(...)`), dynamische Liste mit `data-key`, `SipaPanel` mit Slots sowie Demo für Workaround-Modding (`classList.add`, `data-ignore`, `data-keep`).

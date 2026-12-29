@@ -286,7 +286,7 @@ class SipaElement extends HTMLElement {
      */
     static _isReservedAttrName(attrName) {
         return SipaElement._RESERVED_ATTRS.has(attrName)
-            || attrName.startsWith('on')
+            || (attrName.startsWith('on') && !attrName.includes('-'))
             || attrName.startsWith('aria-')
             || attrName.startsWith('data-');
     }
