@@ -104,9 +104,9 @@ Alle Tests laufen als **echte Browser-Specs** (Karma / `jasmine-browser-runner`)
 - [x] **Phase 4 — Demo-Elemente & Playground**
   - `SipaCheckbox` aufgeräumt (`static defaults` + `static extraAttributes`, totes `onInternalChange()` entfernt, doppelter `_syncFromAttributes()`-Aufruf beseitigt, `setAttribute`/`removeAttribute` statt `toggleAttribute` wegen OnsenUI-Polyfill, `.checked`-Getter/Setter + `value()`, CSS auf `sipa-checkbox` gescoped).
   - Playground-Beispiele unter `src/playground/assets/elements/` ergänzt und in `src/playground.html` & `src/views/pages/other/other.html` eingebunden: `UserProfile` + `EditableLabel`, `UserDashboard` + `UserCard` (`prop(...)`), dynamisches `ListElement` (`data-key`), `SipaPanel` (Slots) und `ModdingDemo` (Template-Owned Diffing, `data-ignore`, `data-keep`, dynamische Slot-Updates).
-- [ ] **Phase 5 — Doku & CLI**
-  - `bin/doc.mjs` um `sipa-element.js` ergänzen.
-  - CLI-Generator (`sipa g element` / `e`), `bin/cli/_index-manager.js` und `lib/templates/assets/default/element/` hinzufügen.
+- [x] **Phase 5 — Doku & CLI**
+  - `bin/doc.mjs` um `sipa-element.js` ergänzt, `doc/jsdoc/SipaElement.md` generiert und in `doc/developers.md` verlinkt.
+  - CLI-Generator (`sipa g element` / `e`), `bin/cli/_index-manager.js` (`ELEMENT-JS`/`ELEMENT-CSS`, `assets/elements`), `lib/templates/assets/default/element/`, `ELEMENTS`-Sektionen in `index.html` und `assets/elements` in `sass_watch_paths` (`desktop` & `mobile`) hinzugefügt.
 
 ---
 

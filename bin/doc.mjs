@@ -12,6 +12,7 @@ const files_to_doc = [
     './src/sipa/core/sipa-basic-view.js',
     './src/sipa/core/sipa-events.js',
     './src/sipa/core/sipa-component.js',
+    './src/sipa/core/sipa-element.js',
     './src/sipa/core/sipa-serializer.js',
     './src/sipa/core/sipa-state.js',
     './src/sipa/tools/sipa-env.js',

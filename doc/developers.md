@@ -25,6 +25,7 @@ Documentation for developing web apps with Sipa. ![State](https://img.shields.io
 * **Javascript class reference (JSdoc)**
     * [Sipa](jsdoc/Sipa.md) 
     * [SipaBasicView](jsdoc/SipaBasicView.md) 
+    * [SipaElement](jsdoc/SipaElement.md)
     * [SipaEnv](jsdoc/SipaEnv.md) 
     * [SipaHelper](jsdoc/SipaHelper.md) 
     * [SipaHooks](jsdoc/SipaHooks.md)
