@@ -83,5 +83,11 @@
   },
   "resolutions": {
     "colors": "1.4.0"
+  },
+  "devDependencies": {
+    "@vitest/browser-playwright": "^5.1.2",
+    "playwright": "^1.66.1",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }
