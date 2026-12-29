@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaSerializerSpec = {};
+let SipaSerializerSpec = {};
 SipaSerializerSpec.options = {};
 
 //----------------------------------------------------------------------------------------------------
@@ -174,23 +174,23 @@ describe('SipaSerializer', () => {
         });
         it('detects function without name', function () {
             const func_str = "function (param1, param2) { return param1+param2; }";
-            expect(SipaSerializer.isFunctionString(func_str)).toBeTrue();
+            expect(SipaSerializer.isFunctionString(func_str)).toBe(true);
         });
         it('detects function with name', function () {
             const func_str = "function myfunc(param1, param2) { return param1+param2; }";
-            expect(SipaSerializer.isFunctionString(func_str)).toBeTrue();
+            expect(SipaSerializer.isFunctionString(func_str)).toBe(true);
         });
         it('detects function without function key word', function () {
             const func_str = "myfunc(param1, param2) { return param1+param2; }";
-            expect(SipaSerializer.isFunctionString(func_str)).toBeTrue();
+            expect(SipaSerializer.isFunctionString(func_str)).toBe(true);
         });
         it('detects arrow function without name', function () {
             const func_str = "(param1, param2) => { return param1+param2; }";
-            expect(SipaSerializer.isFunctionString(func_str)).toBeTrue();
+            expect(SipaSerializer.isFunctionString(func_str)).toBe(true);
         });
         it('detects non-function', function () {
             const func_str = "this is not a function";
-            expect(SipaSerializer.isFunctionString(func_str)).toBeFalse();
+            expect(SipaSerializer.isFunctionString(func_str)).toBe(false);
         });
     });
     describe('serialize and deserialize functions', () => {

@@ -249,6 +249,9 @@ class SipaCliIndexManager {
             case 'component':
                 relative_prefix = 'assets/component';
                 break;
+            case 'element':
+                relative_prefix = 'assets/elements';
+                break;
             case 'custom':
                 relative_prefix = '';
                 break;
@@ -300,6 +303,9 @@ class SipaCliIndexManager {
             case 'COMPONENT-JS':
             case 'COMPONENT-CSS':
                 return 'component';
+            case 'ELEMENT-JS':
+            case 'ELEMENT-CSS':
+                return 'element';
             case 'APP-INIT-JS':
                 return 'app-init';
             case 'CUSTOM-JS':
@@ -333,6 +339,10 @@ class SipaCliIndexManager {
             return 'COMPONENT-JS';
         } else if (rel_path.startsWith('assets/components') && rel_path.endsWith('.css')) {
             return 'COMPONENT-CSS';
+        } else if (rel_path.startsWith('assets/elements') && rel_path.endsWith('.js')) {
+            return 'ELEMENT-JS';
+        } else if (rel_path.startsWith('assets/elements') && rel_path.endsWith('.css')) {
+            return 'ELEMENT-CSS';
         } else if (rel_path.startsWith('config/') && rel_path.endsWith('.js')) {
             return 'APP-INIT-JS';
         } else if (!rel_path.startsWith('files/') && rel_path.endsWith('.css')) {

@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaComponentSlotsInstanceSpec = {};
+let SipaComponentSlotsInstanceSpec = {};
 SipaComponentSlotsInstanceSpec.options = {};
 
 //----------------------------------------------------------------------------------------------------
@@ -8,12 +8,14 @@ SipaComponentSlotsInstanceSpec.options = {};
 class SlotComponent extends SipaComponent {
 }
 SipaComponent.registerComponent(SlotComponent);
+window.SlotComponent = SlotComponent;
 class SlotNestComponent extends SipaComponent {
     static template = () => {
         return `<slot-nest-component>Nested<slot name="header"></slot><slot></slot><slot name="foobar"></slot></slot-nest-component>`;
     }
 }
 SipaComponent.registerComponent(SlotNestComponent);
+window.SlotNestComponent = SlotNestComponent;
 
 
 class SlotOneComponent extends SipaComponent {
@@ -22,6 +24,7 @@ class SlotOneComponent extends SipaComponent {
     }
 }
 SipaComponent.registerComponent(SlotOneComponent);
+window.SlotOneComponent = SlotOneComponent;
 class SlotTwoComponent extends SipaComponent {
 
     constructor(data, options) {
@@ -34,6 +37,7 @@ class SlotTwoComponent extends SipaComponent {
     }
 }
 SipaComponent.registerComponent(SlotTwoComponent);
+window.SlotTwoComponent = SlotTwoComponent;
 class SlotThreeComponent extends SipaComponent {
 
     constructor(data, options) {
@@ -46,6 +50,7 @@ class SlotThreeComponent extends SipaComponent {
     }
 }
 SipaComponent.registerComponent(SlotThreeComponent);
+window.SlotThreeComponent = SlotThreeComponent;
 
 
 //----------------------------------------------------------------------------------------------------
@@ -57,7 +62,7 @@ describe('SipaComponent', () => {
     describe('slots by instance', () => {
         var slot_component;
         beforeAll(() => {
-            SlotComponent = class extends SipaComponent {
+            SlotComponent = window.SlotComponent = class SlotComponent extends SipaComponent {
                 static template = () => {
                     return `<slot-component>Spaghetti<slot name="header"></slot><slot></slot><slot name="footer"></slot></slot-component>`;
                 }
@@ -68,12 +73,12 @@ describe('SipaComponent', () => {
                 content: `Banana<div slot="header">Header</div>`
             });
             const match = `<slot-component sipa-id="[0-9]+">Spaghetti<div slot="header">Header</div>Banana</slot-component>`;
-            expect(comp.html()).toMatch(match);
-            expect(comp.html()).toMatch(match);
-            expect(comp.node().outerHTML).toMatch(match);
+            expect(comp.html()).toMatch(new RegExp(match));
+            expect(comp.html()).toMatch(new RegExp(match));
+            expect(comp.node().outerHTML).toMatch(new RegExp(match));
         });
         it('can nest components in slots', function () {
-            SlotComponent = class extends SipaComponent {
+            SlotComponent = window.SlotComponent = class SlotComponent extends SipaComponent {
                 static template = () => {
                     return `<slot-component>Parentus<slot name="header"></slot><slot></slot><slot name="footer"></slot>Pinguin</slot-component>`;
                 }
@@ -83,10 +88,10 @@ describe('SipaComponent', () => {
             });
             const match = `<slot-component sipa-id="[0-9]+">Parentus<div slot="header"><slot-nest-component sipa-id="[0-9]+">NestedBoratza</slot-nest-component></div>TopLevelPinguin</slot-component>`;
             // first init
-            expect(comp.html()).toMatch(match);
+            expect(comp.html()).toMatch(new RegExp(match));
             // second init (check if caching is working properly)
-            expect(comp.html()).toMatch(match);
-            expect(comp.node().outerHTML).toMatch(match);
+            expect(comp.html()).toMatch(new RegExp(match));
+            expect(comp.node().outerHTML).toMatch(new RegExp(match));
         });
         it('can nest components in slots twice', function () {
             const comp = new SlotOneComponent({},{
@@ -94,10 +99,10 @@ describe('SipaComponent', () => {
             });
             // first init
             const match = `<slot-one-component sipa-id="[0-9]+">First<slot-two-component sipa-id="[0-9]+">Second<slot-three-component sipa-id="[0-9]+">DritterThirdSuperKohlrabi</slot-three-component>Nest</slot-two-component>Slot</slot-one-component>`;
-            expect(comp.html()).toMatch(match);
+            expect(comp.html()).toMatch(new RegExp(match));
             // second init (check if caching is working properly)
-            expect(comp.html()).toMatch(match);
-            expect(comp.node().outerHTML).toMatch(match);
+            expect(comp.html()).toMatch(new RegExp(match));
+            expect(comp.node().outerHTML).toMatch(new RegExp(match));
         });
     });
 });

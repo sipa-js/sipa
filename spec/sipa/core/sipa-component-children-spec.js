@@ -1,19 +1,21 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaComponentChildrenSpec = {};
+let SipaComponentChildrenSpec = {};
 SipaComponentChildrenSpec.options = {};
 
 //----------------------------------------------------------------------------------------------------
 
-class ParentComponent extends SipaComponent {
+let ParentComponent = class extends SipaComponent {
 }
 
 SipaComponent.registerComponent(ParentComponent);
+window.ParentComponent = ParentComponent;
 
-class ChildComponent extends SipaComponent {
+let ChildComponent = class extends SipaComponent {
 }
 
 SipaComponent.registerComponent(ChildComponent);
+window.ChildComponent = ChildComponent;
 
 //----------------------------------------------------------------------------------------------------
 
@@ -26,7 +28,7 @@ describe('SipaComponent', () => {
         beforeAll(() => {
             SipaTest.enableTestingMode();
 
-            ParentComponent = class extends SipaComponent {
+            ParentComponent = window.ParentComponent = class ParentComponent extends SipaComponent {
                 constructor(data = {}, opts = {}) {
                     super(data, opts);
                 }
@@ -36,7 +38,7 @@ describe('SipaComponent', () => {
                 }
             }
 
-            ChildComponent = class extends SipaComponent {
+            ChildComponent = window.ChildComponent = class ChildComponent extends SipaComponent {
                 constructor(data = {}, opts = {}) {
                     data.name ??= "default";
                     data.id = "child_" + ChildComponent._autoinc++;
@@ -57,7 +59,7 @@ describe('SipaComponent', () => {
         it('render parent with children', function () {
             const comp = new ParentComponent();
             const match1 = `<parent-component sipa-id="[0-9]+">Parent<child-component sipa-id="[0-9]+">child 1</child-component><child-component sipa-id="[0-9]+">child 2</child-component></parent-component>`;
-            expect(comp.html()).toMatch(match1);
+            expect(comp.html()).toMatch(new RegExp(match1));
             expect(comp.childrenAliases().length).toEqual(2);
         });
         it('has synced children after append', function () {

@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaEnvSpec = {};
+let SipaEnvSpec = {};
 SipaEnvSpec.options = {};
 
 //----------------------------------------------------------------------------------------------------
@@ -43,24 +43,24 @@ describe('SipaEnv', () => {
             expect(typeof SipaEnv.isRunningLocalHost()).toBe("boolean");
         });
         it('should return true when running at localhost', () => {
-            expect(SipaEnv.isLocalhost("localhost")).toBeTrue();
-            expect(SipaEnv.isLocalhost("https://localhost:8080")).toBeTrue();
-            expect(SipaEnv.isLocalhost("http://localhost/some/path")).toBeTrue();
-            expect(SipaEnv.isLocalhost("http://localhost")).toBeTrue();
+            expect(SipaEnv.isLocalhost("localhost")).toBe(true);
+            expect(SipaEnv.isLocalhost("https://localhost:8080")).toBe(true);
+            expect(SipaEnv.isLocalhost("http://localhost/some/path")).toBe(true);
+            expect(SipaEnv.isLocalhost("http://localhost")).toBe(true);
         });
         it('should return true when running at 127.0.0.1', () => {
-            expect(SipaEnv.isLocalhost("127.0.0.1")).toBeTrue();
-            expect(SipaEnv.isLocalhost("https://127.0.0.1:8080")).toBeTrue();
-            expect(SipaEnv.isLocalhost("http://127.0.0.1/some/path")).toBeTrue();
-            expect(SipaEnv.isLocalhost("http://127.0.0.1")).toBeTrue();
+            expect(SipaEnv.isLocalhost("127.0.0.1")).toBe(true);
+            expect(SipaEnv.isLocalhost("https://127.0.0.1:8080")).toBe(true);
+            expect(SipaEnv.isLocalhost("http://127.0.0.1/some/path")).toBe(true);
+            expect(SipaEnv.isLocalhost("http://127.0.0.1")).toBe(true);
         });
         it('should return false when running not at localhost', () => {
-            expect(SipaEnv.isLocalhost("my-domain.com")).toBeFalse();
-            expect(SipaEnv.isLocalhost("https://my-domain.com:8080")).toBeFalse();
-            expect(SipaEnv.isLocalhost("http://my-domain.com/some/path")).toBeFalse();
-            expect(SipaEnv.isLocalhost("http://my-domain.com")).toBeFalse();
-            expect(SipaEnv.isLocalhost("http://mysite.local")).toBeFalse();
-            expect(SipaEnv.isLocalhost("http://example.com")).toBeFalse();
+            expect(SipaEnv.isLocalhost("my-domain.com")).toBe(false);
+            expect(SipaEnv.isLocalhost("https://my-domain.com:8080")).toBe(false);
+            expect(SipaEnv.isLocalhost("http://my-domain.com/some/path")).toBe(false);
+            expect(SipaEnv.isLocalhost("http://my-domain.com")).toBe(false);
+            expect(SipaEnv.isLocalhost("http://mysite.local")).toBe(false);
+            expect(SipaEnv.isLocalhost("http://example.com")).toBe(false);
         });
     });
 });

@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------------------------------
 
-SipaOnsenHooksSpec = {};
+let SipaOnsenHooksSpec = {};
 SipaOnsenHooksSpec.options = {};
 
 SipaOnsenHooksSpec.layout = null;
@@ -61,107 +61,86 @@ describe('SipaOnsenHooks', () => {
     describe('Layout', () => {
         beforeEach(() => {
         });
-        it('no layout destroy happens on first page load', function (done) {
+        it('no layout destroy happens on first page load', async () => {
             expect(SipaOnsenHooksSpec.destroy_layout).toEqual(undefined);
             SipaOnsenPage.load("mobile-test");
-            setTimeout(() => {
-                expect(SipaOnsenPage.currentPageId()).toEqual("mobile-test");
-                expect(SipaOnsenHooksSpec.destroy_layout).toEqual(undefined);
-                done();
-            }, 444);
+            await new Promise((resolve) => setTimeout(resolve, 444));
+            expect(SipaOnsenPage.currentPageId()).toEqual("mobile-test");
+            expect(SipaOnsenHooksSpec.destroy_layout).toEqual(undefined);
         });
-        it('check layout init after first page load', function (done) {
+        it('check layout init after first page load', async () => {
             expect(SipaOnsenHooksSpec.init_layout).toEqual(undefined);
             SipaOnsenPage.load("mobile-test");
-            setTimeout(() => {
-                expect(SipaOnsenPage.currentPageId()).toEqual("mobile-test");
-                expect(SipaOnsenHooksSpec.init_layout).toEqual("init_layout");
-                done();
-            }, 222);
+            await new Promise((resolve) => setTimeout(resolve, 222));
+            expect(SipaOnsenPage.currentPageId()).toEqual("mobile-test");
+            expect(SipaOnsenHooksSpec.init_layout).toEqual("init_layout");
         });
-        it('layout destroy happens never after loading second page load', function (done) {
+        it('layout destroy happens never after loading second page load', async () => {
             expect(SipaOnsenHooksSpec.destroy_layout).toEqual(undefined);
             SipaOnsenPage.load("mobile-test");
-            setTimeout(() => {
-                SipaOnsenPage.load("mobile-sample");
-                setTimeout(() => {
-                    expect(SipaOnsenPage.currentPageId()).toEqual("mobile-sample");
-                    expect(SipaOnsenHooksSpec.destroy_layout).toEqual(undefined);
-                    done();
-                }, 222);
-            }, 222);
+            await new Promise((resolve) => setTimeout(resolve, 222));
+            SipaOnsenPage.load("mobile-sample");
+            await new Promise((resolve) => setTimeout(resolve, 222));
+            expect(SipaOnsenPage.currentPageId()).toEqual("mobile-sample");
+            expect(SipaOnsenHooksSpec.destroy_layout).toEqual(undefined);
         });
     });
     describe('Page', () => {
         beforeEach(() => {
         });
-        it('check page init after first page load', function (done) {
+        it('check page init after first page load', async () => {
             expect(SipaOnsenHooksSpec.init_page).toEqual(undefined);
             SipaOnsenPage.load("mobile-test");
-            setTimeout(() => {
-                expect(SipaOnsenPage.currentPageId()).toEqual("mobile-test");
-                expect(SipaOnsenHooksSpec.init_page).toEqual("init_page");
-                done();
-            }, 3000);
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+            expect(SipaOnsenPage.currentPageId()).toEqual("mobile-test");
+            expect(SipaOnsenHooksSpec.init_page).toEqual("init_page");
         });
-        it('no page destroy happens on first page load', function (done) {
+        it('no page destroy happens on first page load', async () => {
             expect(SipaOnsenHooksSpec.destroy_page).toEqual(undefined);
             SipaOnsenPage.load("mobile-test");
-            setTimeout(() => {
-                expect(SipaOnsenPage.currentPageId()).toEqual("mobile-test");
-                expect(SipaOnsenHooksSpec.destroy_page).toEqual(undefined);
-                done();
-            }, 300);
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            expect(SipaOnsenPage.currentPageId()).toEqual("mobile-test");
+            expect(SipaOnsenHooksSpec.destroy_page).toEqual(undefined);
         });
-        it('page destroy happens not after loading second page load', function (done) {
+        it('page destroy happens not after loading second page load', async () => {
             expect(SipaOnsenHooksSpec.destroy_page).toEqual(undefined);
             SipaOnsenPage.load("mobile-test");
-            setTimeout(() => {
-                expect(SipaOnsenHooksSpec.destroy_page).toEqual(undefined);
-                SipaOnsenPage.load("mobile-sample");
-                setTimeout(() => {
-                    expect(SipaOnsenPage.currentPageId()).toEqual("mobile-sample");
-                    expect(SipaOnsenHooksSpec.destroy_page).toEqual(undefined);
-                    done();
-                }, 222);
-            }, 222);
+            await new Promise((resolve) => setTimeout(resolve, 222));
+            expect(SipaOnsenHooksSpec.destroy_page).toEqual(undefined);
+            SipaOnsenPage.load("mobile-sample");
+            await new Promise((resolve) => setTimeout(resolve, 222));
+            expect(SipaOnsenPage.currentPageId()).toEqual("mobile-sample");
+            expect(SipaOnsenHooksSpec.destroy_page).toEqual(undefined);
         });
-        it('page destroy happens after loading second page load with reset', function (done) {
+        it('page destroy happens after loading second page load with reset', async () => {
             expect(SipaOnsenHooksSpec.destroy_page).toEqual(undefined);
             SipaOnsenPage.load("mobile-test");
-            setTimeout(() => {
-                expect(SipaOnsenHooksSpec.destroy_page).toEqual(undefined);
-                SipaOnsenPage.load("mobile-sample", { reset: true });
-                setTimeout(() => {
-                    expect(SipaOnsenPage.currentPageId()).toEqual("mobile-sample");
-                    expect(SipaOnsenHooksSpec.destroy_page).toEqual("destroy_page");
-                    done();
-                }, 222);
-            }, 222);
+            await new Promise((resolve) => setTimeout(resolve, 222));
+            expect(SipaOnsenHooksSpec.destroy_page).toEqual(undefined);
+            SipaOnsenPage.load("mobile-sample", { reset: true });
+            await new Promise((resolve) => setTimeout(resolve, 222));
+            expect(SipaOnsenPage.currentPageId()).toEqual("mobile-sample");
+            expect(SipaOnsenHooksSpec.destroy_page).toEqual("destroy_page");
         });
     });
     describe('HookOrder', () => {
         beforeEach(() => {
         });
-        it('checks order of hook events', function (done) {
+        it('checks order of hook events', async () => {
             SipaOnsenHooksSpec.order = [];
             SipaOnsenPage.load("mobile-test");
-            setTimeout(() => {
-                expect(SipaOnsenPage.currentPageId()).toEqual("mobile-test");
-                expect(SipaOnsenHooksSpec.order).toEqual(["init_layout","init_page","show_page"]);
-                SipaOnsenHooksSpec.order = [];
-                SipaOnsenPage.load("mobile-sample");
-                setTimeout(() => {
-                    expect(SipaOnsenPage.currentPageId()).toEqual("mobile-sample");
-                    expect(SipaOnsenHooksSpec.order).toEqual(["init_page","show_page"]);
-                    SipaOnsenHooksSpec.order = [];
-                    SipaOnsenPage.popPage();
-                    setTimeout(() => {
-                        expect(SipaOnsenHooksSpec.order).toEqual(["destroy_page","show_page"]);
-                        done();
-                    }, 444);
-                }, 444);
-            }, 444);
+            await new Promise((resolve) => setTimeout(resolve, 444));
+            expect(SipaOnsenPage.currentPageId()).toEqual("mobile-test");
+            expect(SipaOnsenHooksSpec.order).toEqual(["init_layout","init_page","show_page"]);
+            SipaOnsenHooksSpec.order = [];
+            SipaOnsenPage.load("mobile-sample");
+            await new Promise((resolve) => setTimeout(resolve, 444));
+            expect(SipaOnsenPage.currentPageId()).toEqual("mobile-sample");
+            expect(SipaOnsenHooksSpec.order).toEqual(["init_page","show_page"]);
+            SipaOnsenHooksSpec.order = [];
+            SipaOnsenPage.popPage();
+            await new Promise((resolve) => setTimeout(resolve, 444));
+            expect(SipaOnsenHooksSpec.order).toEqual(["destroy_page","show_page"]);
         });
     });
 });

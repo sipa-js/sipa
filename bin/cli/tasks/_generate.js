@@ -16,7 +16,7 @@ const SipaPage = require('./../../../src/sipa/tools/sipa-page');
 class SipaCliGenerate {
     static optionDefinitions() {
         return [
-            { name: 'type', type: String, description: 'Asset type: page, layout, component, style, javascript' },
+            { name: 'type', type: String, description: 'Asset type: page, layout, component, element, style, javascript' },
             { name: 'name', type: String, description: 'Asset id or name' },
             { name: 'help', type: Boolean, description: 'Show help' },
         ];
@@ -37,7 +37,7 @@ class SipaCliGenerate {
         const usage = commandLineUsage(section);
         console.log(usage);
         const valid_options = [
-            'page', 'p', 'component', 'c', 'layout', 'l', 'style', 's', 'javascript', 'j'
+            'page', 'p', 'component', 'c', 'element', 'e', 'layout', 'l', 'style', 's', 'javascript', 'j'
         ];
         let choice = args.type;
         if (!choice) {
@@ -52,6 +52,10 @@ class SipaCliGenerate {
             case 'c':
                 self._generateComponent({ name: args.name });
                 break;
+            case 'element':
+            case 'e':
+                self._generateElement({ name: args.name });
+                break;
             case 'layout':
             case 'l':
                 self._generateView({ type: 'layout', name: args.name });
@@ -65,7 +69,7 @@ class SipaCliGenerate {
                 self._generateAsset({ type: 'javascript', name: args.name, prefix: `${SipaCliTools.projectBaseAppDir()}/assets/js/`});
                 break;
             default:
-                SipaCliTools.printLine(chalk.red(`Unknown generator type '${choice}'. Valid options: page, component, layout, style, javascript`));
+                SipaCliTools.printLine(chalk.red(`Unknown generator type '${choice}'. Valid options: page, component, element, layout, style, javascript`));
                 process.exit(1);
         }
         console.log(commandLineUsage(self.SECTIONS.generate_created));
@@ -206,7 +210,7 @@ class SipaCliGenerate {
      * Generate asset of type component
      * @private
      */
-    static _generateComponent() {
+    static _generateComponent(options = {}) {
         const self = SipaCliGenerate;
         const project_dir = SipaCliTools.projectRootPath();
         // list existing components
@@ -243,6 +247,53 @@ class SipaCliGenerate {
         console.log(commandLineUsage(self.SECTIONS.generate_include));
         SipaIndexManager.appendEntry(`COMPONENT-JS`,final_component_dir + '/' + component_id_last_segment + '.js');
         SipaIndexManager.appendEntry(`COMPONENT-CSS`,final_component_dir + '/' + component_id_last_segment + '.css');
+        console.log(`  ${chalk.green('done')}`);
+    }
+
+    /**
+     * Generate asset of type element (SipaElement custom element)
+     * @private
+     */
+    static _generateElement(options = {}) {
+        const self = SipaCliGenerate;
+        const project_dir = SipaCliTools.projectRootPath();
+        // list existing elements
+        console.log(commandLineUsage(self.SECTIONS['generate_example_elements']));
+        console.log(commandLineUsage(self.SECTIONS['generate_existing_elements']));
+        let existing_elements = self._listExistingFilesOrDirs(project_dir + `/${SipaCliTools.projectBaseAppDir()}/assets/elements/**/*.js`, { prefix: `${SipaCliTools.projectBaseAppDir()}/assets/elements/`, cut_file_names: true, print_paths: true });
+        console.log();
+        let element_input = options.name || self._prompt(`element name`, existing_elements);
+        let element_id = CurlyBracketParser._replaceAll(element_input, "\\", '/').split('/').map((e) => {
+            return LuckyCase.toDashCase(e);
+        }).join('/');
+        element_id = SipaHelper.cutLeadingCharacters(element_id, '/');
+        element_id = SipaHelper.cutTrailingCharacters(element_id, '/');
+        console.log(commandLineUsage(self.SECTIONS.generate_generate));
+        const final_element_dir = SipaCliTools.projectRootPath() + `/${SipaCliTools.projectBaseAppDir()}/assets/elements/` + element_id;
+        fs.mkdirSync(final_element_dir, {recursive: true});
+        SipaCliTools.printLine(`Generate new ${chalk.green('element')} by default element template ...`);
+        SipaCliTools.printLine();
+        const template_src = SipaCliTools.sipaRootPath() + `/lib/templates/assets/default/element`;
+        fs.copySync(template_src, final_element_dir);
+        const element_files = glob.sync(final_element_dir + '/*.*', {});
+        const element_id_last_segment = element_id.substr(element_id.lastIndexOf('/') + 1);
+        const base_class_name = LuckyCase.toPascalCase(element_id_last_segment);
+        // Custom element tag names must contain a hyphen: append 'Element' when single-word
+        const class_name = element_id_last_segment.includes('-') ? base_class_name : `${base_class_name}Element`;
+        element_files.forEach((file) => {
+            const file_ext = file.substr(file.lastIndexOf('.'));
+            const element_dir = file.substr(0, file.lastIndexOf('/'));
+            const element_file_name = element_id_last_segment + file_ext;
+            CurlyBracketParser.parseFileWrite(file, {
+                class: class_name,
+            });
+            fs.renameSync(file, element_dir + '/' + element_file_name);
+        });
+        SipaCliTools.printLine(chalk.green(element_id));
+        // modify index.html
+        console.log(commandLineUsage(self.SECTIONS.generate_include));
+        SipaIndexManager.appendEntry(`ELEMENT-JS`, final_element_dir + '/' + element_id_last_segment + '.js');
+        SipaIndexManager.appendEntry(`ELEMENT-CSS`, final_element_dir + '/' + element_id_last_segment + '.css');
         console.log(`  ${chalk.green('done')}`);
     }
 
@@ -334,6 +385,7 @@ SipaCliGenerate.SECTIONS.generate_overview = [
         content: [
             {name: 'page', alias: 'p', summary: 'Add new page asset set containing .html, .js, .css and .scss'},
             {name: 'component', alias: 'c', summary: 'Add new component asset set containing .js, .css and .scss'},
+            {name: 'element', alias: 'e', summary: 'Add new SipaElement custom element asset set containing .js, .css and .scss'},
             {name: 'style', alias: 's', summary: 'Add new global stylesheet definition set, containing .css and .scss'},
             {name: 'layout', alias: 'l', summary: 'Add new layout asset set containing .html, .js, .css and .scss'},
             {name: 'javascript', alias: 'j', summary: 'Add new global javascript file'},
@@ -404,6 +456,27 @@ SipaCliGenerate.SECTIONS.generate_existing_components = [
         header: 'Existing components',
         content: [
             'An overview about the existing components to make the choice for the new component name easier:',
+        ]
+    }
+];
+SipaCliGenerate.SECTIONS.generate_example_elements = [
+    {
+        header: 'Element asset file format',
+        content: [
+            'The element asset file must be in lower (dash) case, and can be structured in different directories by slashes (/). Single-word names automatically get the postfix \'-element\' to form a valid custom element tag name.',
+            '',
+            '{bold Examples:}',
+            '  → {green user-profile}',
+            '  → {green dropdown}',
+            '  → {green some-collections}/{green sipa-badge}',
+        ]
+    }
+];
+SipaCliGenerate.SECTIONS.generate_existing_elements = [
+    {
+        header: 'Existing elements',
+        content: [
+            'An overview about the existing elements to make the choice for the new element name easier:',
         ]
     }
 ];
@@ -482,7 +555,7 @@ SipaCliGenerate.SECTIONS.generate_help = [
     {
         header: 'Options',
         optionList: [
-            { name: 'type', typeLabel: '{underline String}', description: 'Asset type: page, layout, component, style, javascript' },
+            { name: 'type', typeLabel: '{underline String}', description: 'Asset type: page, layout, component, element, style, javascript' },
             { name: 'name', typeLabel: '{underline String}', description: 'Asset id or name' }
         ]
     }

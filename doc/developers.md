@@ -20,11 +20,14 @@ Documentation for developing web apps with Sipa. ![State](https://img.shields.io
 
 * **Use cases**
   * Keeping state
+  * [Migration: SipaComponent to SipaElement](migration-sipa-component-to-sipa-element.md) *(Empfehlung für neue Komponenten: `SipaElement` statt `SipaComponent`)*
 
 
 * **Javascript class reference (JSdoc)**
     * [Sipa](jsdoc/Sipa.md) 
     * [SipaBasicView](jsdoc/SipaBasicView.md) 
+    * [SipaComponent](jsdoc/SipaComponent.md) *(Legacy — für neue Komponenten wird `SipaElement` empfohlen)*
+    * [SipaElement](jsdoc/SipaElement.md)
     * [SipaEnv](jsdoc/SipaEnv.md) 
     * [SipaHelper](jsdoc/SipaHelper.md) 
     * [SipaHooks](jsdoc/SipaHooks.md)

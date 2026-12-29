@@ -1,0 +1,43 @@
+modding-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 38rem;
+}
+
+modding-demo .modding-demo__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+modding-demo .modding-demo__target {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.25rem;
+}
+
+modding-demo .modding-demo__target.is-active {
+    background-color: #dbeafe;
+}
+
+modding-demo .modding-demo__target.temp-highlight {
+    font-weight: bold;
+}
+
+modding-demo .modding-demo__ignored {
+    padding: 0.5rem 0.75rem;
+    border: 1px dotted #64748b;
+    background: #f1f5f9;
+    font-size: 0.9rem;
+}
+
+modding-demo .modding-demo__kept-badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 0.2rem 0.5rem;
+    background: #fef08a;
+    border: 1px solid #ca8a04;
+    border-radius: 0.25rem;
+    font-size: 0.8rem;
+}
