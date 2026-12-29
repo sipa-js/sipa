@@ -69,19 +69,19 @@ class SipaCliNew {
             version: self.options.project_version,
             author: {name: self.options.author, email: self.options.email},
             scripts: {
-                "test": "npm run test:karma",
-                "test:watch": "npm run test:karma:watch",
-                "test:prepare": "node bin/jasmine/prepare-jasmine-browser.js",
-                "test:karma": "karma start --single-run",
-                "test:karma:dist": "karma start karma.conf.dist.js --single-run",
-                "test:karma:watch": "karma start --no-single-run --auto-watch",
+                "test": "vitest run",
+                "test:watch": "vitest",
+                "test:dist": "SIPA_TEST_DIST=1 vitest run",
+                "test:browser": "VITEST_HEADED=1 vitest run",
+                "test:browser:watch": "VITEST_HEADED=1 vitest"
             },
             devDependencies: {
-                "karma": "^6.4.4",
-                "karma-chrome-launcher": "^3.2.0",
-                "karma-jasmine": "^5.1.0",
+                "@vitest/browser-playwright": "^5.1.2",
+                "playwright": "^1.66.1",
                 "ruby-nice": "^0.3.3",
-                "sipa": "^0.9.37"
+                "sipa": "^0.9.37",
+                "vite": "^8.4.6",
+                "vitest": "^5.1.2"
             }
         };
         const final_json = JSON.stringify(package_json, null, 2);
