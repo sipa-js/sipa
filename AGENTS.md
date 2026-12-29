@@ -5,26 +5,27 @@ Do not confuse framework-internal code with the app-scaffolding templates it shi
 
 ## Layout
 
-- `src/sipa/` — framework source. Split into `core/` and `tools/`. This is what gets bundled.
+- `src/sipa/` — framework source. Split into `core/` (incl. `SipaComponent` and `SipaElement`) and `tools/` (incl. `SipaHmr`). This is what gets bundled.
 - `bin/cli/` — the `sipa`/`simpartic` CLI (Node, CommonJS). Task modules live in `bin/cli/tasks/`.
 - `bin/build.mjs`, `bin/doc.mjs` — release build and doc generation (ESM).
-- `lib/templates/project/{desktop,mobile}/` — project scaffolding templates copied into new user apps.
+- `lib/templates/project/{desktop,mobile}/` — project scaffolding templates copied into new user apps (incl. bundled `eta` and `morphdom` libs).
   - `desktop` = default build; `mobile` = OnsenUI build.
-- `spec/` — Jasmine specs run via Karma. `spec/_test_data/` holds test views/fixtures.
-- `doc/`, `docs/` — contributor docs and generated API docs.
+- `spec/` — Vitest specs: `spec/sipa/` runs in Chromium via Vitest Browser Mode (Playwright), `spec/cli/` runs in Node. `spec/_test_data/` holds test views/fixtures and `spec/setup/vitest-setup.js` loads framework scripts and vendor libs.
+- `doc/`, `docs/` — contributor/user docs (incl. migration guide), generated API docs (`doc/jsdoc/`), and internal architecture specs (`docs/specs/`).
 
 Package manager is **yarn** (`yarn.lock`). Use yarn, not npm, for installs.
 
 ## Commands
 
 - Install: `yarn install`
-- Test (Chrome headless, single run): `yarn test`
+- Test (browser + CLI, single run): `yarn test` (`vitest run`)
+- Test in watch mode: `yarn test:watch` (`vitest`)
 - Test in visible browser for debugging: `yarn test_browser`, or `yarn test_browser_keep` to keep it open
 - Build framework bundles: `yarn build` (`node bin/build.mjs`)
 - Generate docs: `yarn doc`
 - Link local dev CLI globally: `yarn link_dev` / undo with `yarn unlink_dev` (both use sudo)
 
-Tests require **Chrome + chromedriver installed** on the machine.
+Browser tests require **Chromium or Chrome installed** on the machine (configured via Playwright in `vitest.config.mjs`).
 There is no lint/typecheck/format step — none configured.
 
 ## Build behavior (important gotchas)
@@ -33,9 +34,10 @@ There is no lint/typecheck/format step — none configured.
 - **Auto-bumps the patch version** in both `package.json` and `src/sipa/sipa.js` (`Sipa._version`).
 - Updates the `date` field in `package.json`.
 - Concatenates `src/sipa/*` files (order defined in `bin/build.mjs`) into
-  `lib/templates/project/{desktop,mobile}/app/assets/lib/sipa/sipa.js`, then copies vendored deps.
+  `lib/templates/project/{desktop,mobile}/app/assets/lib/sipa/sipa.js`, then copies vendored deps (including `eta@4.4.0` and `morphdom`).
 
 Do **not** run `yarn build` just to check things compile — it will dirty version files and generated bundles. The version lives in two places (`package.json` and `sipa.js`); keep them in sync if editing manually.
+Note: `eta` must stay pinned exact at `4.4.0` because `4.4.1+` dropped `dist/core.umd.js`.
 
 ## Source conventions
 
@@ -43,15 +45,17 @@ Do **not** run `yarn build` just to check things compile — it will dirty versi
   Classes are global static classes. Runtime dep loading is wrapped in `//<!-- MODULE -->//` … `//<!-- /MODULE -->//`
   markers — those blocks are **stripped out during build** (they exist only for the Node/spec environment).
   Do not remove or rename these markers.
+- `SipaElement` (native Custom Elements + Light DOM + Eta v4 + morphdom) coexists with legacy `SipaComponent` (leave `sipa-component.js` untouched for backwards compatibility).
+- `SipaHmr` provides Hot Live Reload for `SipaElement` when served via `sipa-live-server`.
 - To add a new framework source file, register it in the `builds` arrays in `bin/build.mjs`,
-  the `srcFiles` list in `spec/support/jasmine-browser.json`, and (if documented) `bin/doc.mjs`.
+  the `SCRIPTS` list in `spec/setup/vitest-setup.js`, `src/playground.html` (if used in playground), and (if documented) `bin/doc.mjs`.
 
 ## Test wiring
 
-- `karma.conf.js` reuses `spec/support/jasmine-browser.json` for `srcFiles`/`specFiles`.
-  Specs load framework source directly from `src/` plus prebuilt vendor libs from `lib/templates/.../desktop/`.
-- Specs live in `spec/sipa/**/*[Ss]pec.js`; test views are proxied from `spec/_test_data/views/`.
-- Jasmine runs with `random: false` — specs may rely on order.
+- `vitest.config.mjs` defines two projects:
+  - `browser`: runs `spec/sipa/**/*-spec.js` in headless Chromium via `@vitest/browser-playwright`, loading framework source from `src/` and vendor libs from `lib/templates/project/{desktop,mobile}/` via `spec/setup/vitest-setup.js`. Test views are served from `spec/_test_data/views/`.
+  - `cli`: runs `spec/cli/**/*-spec.js` in the Node environment.
+- Two pre-existing legacy `SipaComponent` parent sync bugs in `spec/sipa/core/sipa-component-parent-spec.js` are marked with `it.fails(...)`.
 
 ## Docs / contributing
 

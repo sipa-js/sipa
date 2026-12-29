@@ -1,13 +1,19 @@
 const SipaCliAbout = require('../../../bin/cli/tasks/_about');
 
 describe('SipaCliAbout', () => {
+    let logSpy;
+
     beforeEach(() => {
-        spyOn(console, 'log').and.callThrough();
+        logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
     });
 
     it('prints JSON with --json', () => {
         SipaCliAbout.run(['--json']);
-        const logged = console.log.calls.argsFor(0)[0];
+        const logged = logSpy.mock.calls[0][0];
         const parsed = JSON.parse(logged);
         expect(parsed.name).toEqual('sipa');
         expect(parsed.description).toContain('web framework');

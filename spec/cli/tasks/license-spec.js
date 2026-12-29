@@ -1,13 +1,19 @@
 const SipaCliLicense = require('../../../bin/cli/tasks/_license');
 
 describe('SipaCliLicense', () => {
+    let logSpy;
+
     beforeEach(() => {
-        spyOn(console, 'log').and.callThrough();
+        logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
     });
 
     it('prints JSON with --json', () => {
         SipaCliLicense.run(['--json']);
-        const logged = console.log.calls.argsFor(0)[0];
+        const logged = logSpy.mock.calls[0][0];
         const parsed = JSON.parse(logged);
         expect(parsed.license).toBeDefined();
     });

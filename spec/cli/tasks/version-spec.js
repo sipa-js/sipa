@@ -1,13 +1,19 @@
 const SipaCliVersion = require('../../../bin/cli/tasks/_version');
 
 describe('SipaCliVersion', () => {
+    let logSpy;
+
     beforeEach(() => {
-        spyOn(console, 'log').and.callThrough();
+        logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
     });
 
     it('prints JSON with --json', () => {
         SipaCliVersion.run(['--json']);
-        const logged = console.log.calls.argsFor(0)[0];
+        const logged = logSpy.mock.calls[0][0];
         const parsed = JSON.parse(logged);
         expect(parsed.name).toEqual('sipa');
         expect(parsed.version).toMatch(/^\d+\.\d+\.\d+$/);
@@ -16,7 +22,7 @@ describe('SipaCliVersion', () => {
 
     it('prints full version without --json', () => {
         SipaCliVersion.run([]);
-        const logged = console.log.calls.argsFor(0)[0];
+        const logged = logSpy.mock.calls[0][0];
         expect(logged).toContain('sipa');
     });
 });

@@ -81,20 +81,35 @@ function sipaTestAssetsPlugin() {
 const executablePath = findChromiumExecutable();
 
 export default defineConfig({
-    plugins: [sipaTestAssetsPlugin()],
     test: {
-        globals: true,
-        include: ['spec/sipa/**/*-spec.js'],
-        setupFiles: ['spec/setup/vitest-setup.js'],
-        browser: {
-            enabled: true,
-            headless: process.env.VITEST_HEADED !== '1',
-            provider: playwright({
-                launchOptions: executablePath ? { executablePath } : {},
-            }),
-            instances: [
-                { browser: 'chromium' },
-            ],
-        },
+        projects: [
+            {
+                plugins: [sipaTestAssetsPlugin()],
+                test: {
+                    name: 'browser',
+                    globals: true,
+                    include: ['spec/sipa/**/*-spec.js'],
+                    setupFiles: ['spec/setup/vitest-setup.js'],
+                    browser: {
+                        enabled: true,
+                        headless: process.env.VITEST_HEADED !== '1',
+                        provider: playwright({
+                            launchOptions: executablePath ? { executablePath } : {},
+                        }),
+                        instances: [
+                            { browser: 'chromium' },
+                        ],
+                    },
+                },
+            },
+            {
+                test: {
+                    name: 'cli',
+                    globals: true,
+                    environment: 'node',
+                    include: ['spec/cli/**/*-spec.js'],
+                },
+            },
+        ],
     },
 });
