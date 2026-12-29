@@ -26,3 +26,7 @@ h1, h2 {
 #page-container {
   padding: 16px;
 }
+
+slot {
+  display: contents;
+}

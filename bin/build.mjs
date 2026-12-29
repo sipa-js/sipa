@@ -42,6 +42,7 @@ const builds = {
             './src/sipa/core/sipa-basic-view.js',
             './src/sipa/core/sipa-events.js',
             './src/sipa/core/sipa-component.js',
+            './src/sipa/core/sipa-element.js',
             './src/sipa/core/sipa-serializer.js',
             './src/sipa/core/sipa-state.js',
             './src/sipa/tools/sipa-env.js',
@@ -61,6 +62,7 @@ const builds = {
             './src/sipa/core/sipa-basic-view.js',
             './src/sipa/core/sipa-events.js',
             './src/sipa/core/sipa-component.js',
+            './src/sipa/core/sipa-element.js',
             './src/sipa/core/sipa-serializer.js',
             './src/sipa/core/sipa-state.js',
             './src/sipa/tools/sipa-env.js',
@@ -93,6 +95,12 @@ const copy_static_files = [
     ['./node_modules/fire-once/dist/fire-once.js', File.expandPath(sipa_build_destination_dir + '/../fire-once/') + '/fire-once.js'],
     ['./node_modules/fire-once/LICENSE', File.expandPath(sipa_build_destination_dir + '/../fire-once/') + '/LICENSE'],
 
+    ['./node_modules/eta/dist/core.umd.js', File.expandPath(sipa_build_destination_dir + '/../eta/') + '/eta.js'],
+    ['./node_modules/eta/LICENSE', File.expandPath(sipa_build_destination_dir + '/../eta/') + '/LICENSE'],
+
+    ['./node_modules/morphdom/dist/morphdom-umd.js', File.expandPath(sipa_build_destination_dir + '/../morphdom/') + '/morphdom.js'],
+    ['./node_modules/morphdom/LICENSE', File.expandPath(sipa_build_destination_dir + '/../morphdom/') + '/LICENSE'],
+
     // 'mobile' project (onsenui)
     ['./node_modules/ruby-nice/dist/ruby-nice.js', File.expandPath(sipa_onsen_build_destination_dir + '/../ruby-nice/') + '/ruby-nice.js'],
     ['./node_modules/ruby-nice/LICENSE', File.expandPath(sipa_onsen_build_destination_dir + '/../ruby-nice/') + '/LICENSE'],
@@ -108,6 +116,12 @@ const copy_static_files = [
 
     ['./node_modules/fire-once/dist/fire-once.js', File.expandPath(sipa_onsen_build_destination_dir + '/../fire-once/') + '/fire-once.js'],
     ['./node_modules/fire-once/LICENSE', File.expandPath(sipa_onsen_build_destination_dir + '/../fire-once/') + '/LICENSE'],
+
+    ['./node_modules/eta/dist/core.umd.js', File.expandPath(sipa_onsen_build_destination_dir + '/../eta/') + '/eta.js'],
+    ['./node_modules/eta/LICENSE', File.expandPath(sipa_onsen_build_destination_dir + '/../eta/') + '/LICENSE'],
+
+    ['./node_modules/morphdom/dist/morphdom-umd.js', File.expandPath(sipa_onsen_build_destination_dir + '/../morphdom/') + '/morphdom.js'],
+    ['./node_modules/morphdom/LICENSE', File.expandPath(sipa_onsen_build_destination_dir + '/../morphdom/') + '/LICENSE'],
 ];
 
 function version() {
