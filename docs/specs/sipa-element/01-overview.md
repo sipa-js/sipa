@@ -112,4 +112,5 @@ Dadurch verhält sich `<slot>` im Flex- und Grid-Layout komplett transparent und
 2. [02-data-flow-and-props.md](./02-data-flow-and-props.md) — State, Defaults, Attribut-Kategorien, `prop(...)`, Events, `instance(this)`, `data-alias` & `dataTree()`
 3. [03-rendering-and-morphdom.md](./03-rendering-and-morphdom.md) — Eta-Kompilierung, Render-Batching & Throttling, Kind-Grenze, Workaround-Modding-Schutz & Listen-Keys
 4. [04-slots-and-lifecycle.md](./04-slots-and-lifecycle.md) — Light-DOM-Slotting, Lifecycle-Ablauf, DOM-basierte Hilfsmethoden & native `HTMLElement`-Kollisionen
-5. [05-integration-and-roadmap.md](./05-integration-and-roadmap.md) — Ist-Zustand, Dependencies & Bundling, Build/Doku/CLI, Tests, Roadmap & offene Entscheidungen
+5. [05-integration-and-roadmap.md](./05-integration-and-roadmap.md) — Ist-Zustand, Dependencies & Bundling, Build/Doku/CLI, Tests, Roadmap & getroffene Entscheidungen
+6. [Migrations-Guide: SipaComponent → SipaElement](../../../doc/migration-sipa-component-to-sipa-element.md) — Praxis-Leitfaden mit Vorher-/Nachher-Beispielen und Checkliste

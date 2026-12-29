@@ -1,6 +1,6 @@
 # SipaElement — Integration, Test-Strategie & Roadmap
 
-> Zurück zur Übersicht: [01-overview.md](./01-overview.md) | Vorherige: [04-slots-and-lifecycle.md](./04-slots-and-lifecycle.md)
+> Zurück zur Übersicht: [01-overview.md](./01-overview.md) | Vorherige: [04-slots-and-lifecycle.md](./04-slots-and-lifecycle.md) | Migrations-Guide: [migration-sipa-component-to-sipa-element.md](../../../doc/migration-sipa-component-to-sipa-element.md)
 
 ---
 
