@@ -9,7 +9,8 @@ Do not confuse framework-internal code with the app-scaffolding templates it shi
 - `bin/cli/` — the `sipa`/`simpartic` CLI (Node, CommonJS). Task modules live in `bin/cli/tasks/`.
 - `bin/build.mjs`, `bin/doc.mjs` — release build and doc generation (ESM).
 - `lib/templates/project/{desktop,mobile}/` — project scaffolding templates copied into new user apps (incl. bundled `eta` and `morphdom` libs).
-  - `desktop` = default build; `mobile` = OnsenUI build.
+  - `desktop` = default build (`plain`); `mobile` = Ionic v8 build (legacy OnsenUI APIs remain bundled as deprecated).
+- `lib/templates/presets/desktop/{bootstrap,pico,tailwind}/` — optional desktop CSS preset overlays applied via `sipa new --type=desktop --preset=...`.
 - `spec/` — Vitest specs: `spec/sipa/` runs in Chromium via Vitest Browser Mode (Playwright), `spec/cli/` runs in Node. `spec/_test_data/` holds test views/fixtures and `spec/setup/vitest-setup.js` loads framework scripts and vendor libs.
 - `doc/`, `docs/` — contributor/user docs (incl. migration guide), generated API docs (`doc/jsdoc/`), and internal architecture specs (`docs/specs/`).
 
@@ -36,8 +37,14 @@ There is no lint/typecheck/format step — none configured.
 - Concatenates `src/sipa/*` files (order defined in `bin/build.mjs`) into
   `lib/templates/project/{desktop,mobile}/app/assets/lib/sipa/sipa.js`, then copies vendored deps (including `eta@4.4.0` and `morphdom`).
 
-Do **not** run `yarn build` just to check things compile — it will dirty version files and generated bundles. The version lives in two places (`package.json` and `sipa.js`); keep them in sync if editing manually.
+Do **not** run `yarn build` just to check things compile — it will dirty version files and generated bundles. Use `node bin/build.mjs --no-bump` when rebuilding template bundles without bumping the version. The version lives in two places (`package.json` and `sipa.js`); keep them in sync if editing manually.
 Note: `eta` must stay pinned exact at `4.4.0` because `4.4.1+` dropped `dist/core.umd.js`.
+
+## Architecture philosophy (Pages vs. Elements)
+
+- **Pages (`app/views/pages/*`, `SipaBasicView`) are unique landscapes and top-level coordinators — NOT components.** Unlike React/Angular/Vue where even entire screens are forced into monolithic component trees, a Sipa page is unique by nature: plain HTML + scoped SCSS + a static JS controller that orchestrates data, events, and optional widgets (comparable to a classic C++/desktop screen where you place and use class instances as needed).
+- **Elements (`app/assets/elements/*`, `SipaElement`) are optional, independent, reusable UI building blocks.** Create a `SipaElement` when a widget is self-contained and reusable (or benefits from encapsulated local state and `morphdom` patching) — do not wrap an entire unique page into a single giant component.
+- **Layouts (`app/views/layouts/*`)** wrap persistent app chrome (navigation, sidebars/menus, theme controls) around `#page-container` / `<ion-nav>`.
 
 ## Source conventions
 
