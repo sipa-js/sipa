@@ -2273,10 +2273,10 @@ setprototypeof@1.2.0:
   resolved "https://registry.yarnpkg.com/setprototypeof/-/setprototypeof-1.2.0.tgz#66c9a24a73f9fc28cbe66b09fed3d33dcaf1b424"
   integrity sha512-E5LDX7Wrp85Kil5bhZv46j8jOeboKq5JMmYM3gVGdGH8xFpPWXUMsNrlODCrkoxMEeNi/XZIwuRvY4XNwYMJpw==
 
-sipa-live-server@^0.0.6:
-  version "0.0.6"
-  resolved "https://registry.yarnpkg.com/sipa-live-server/-/sipa-live-server-0.0.6.tgz#dce4d84ba4c5c832edfcef828405179bd4c727f0"
-  integrity sha512-cOBWhRw3ZveFz7Kozve3n31Pct4tusWsxPacYJXfB0C601RP1TVs9O6tShYai9OqpbQGEG4hzlHO4Aeneh7P9w==
+sipa-live-server@^0.1.0:
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/sipa-live-server/-/sipa-live-server-0.1.0.tgz#3904ac3288084ed088026a09d4cbc25c8811b468"
+  integrity sha512-TfJzoB1JJx83bRtNi3ygb1S4QW2rU3AC8UCCnnJx77w+SphMIXb/IH9p8zORiYXN8ay7S5GS/EDlusddW0Iblg==
   dependencies:
     chokidar "^2.0.4"
     colors "1.4.0"
