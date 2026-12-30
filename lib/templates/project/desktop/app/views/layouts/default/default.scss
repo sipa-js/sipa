@@ -1,3 +1,71 @@
 *[data-layout-id='default'] {
+  .sipa-navbar {
+    background: var(--sipa-surface);
+    border-bottom: 1px solid var(--sipa-border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
 
+  .sipa-navbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 60px;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .sipa-navbar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--sipa-text);
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+  }
+
+  .sipa-navbar__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--sipa-accent);
+  }
+
+  .sipa-navbar__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    a {
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      color: var(--sipa-text-muted);
+      text-decoration: none;
+      font-weight: 500;
+
+      &:hover {
+        color: var(--sipa-text);
+        background: var(--sipa-surface-alt);
+      }
+
+      &.is-active {
+        color: var(--sipa-accent);
+        background: var(--sipa-surface-alt);
+      }
+    }
+  }
+
+  .sipa-navbar__theme {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .sipa-main {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+  }
 }

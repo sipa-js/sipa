@@ -1,0 +1,40 @@
+<section class="settings-header">
+    <span class="sipa-eyebrow">Preferences &amp; Tabs</span>
+    <h1>Settings</h1>
+    <p class="sipa-muted">
+        Active tab state is synchronized with the URL query parameter <code>?tab=...</code>.
+    </p>
+</section>
+
+<div class="settings-tabs" role="tablist" aria-label="Settings tabs">
+    <button type="button" role="tab" class="settings-tab is-active" data-tab-btn="general" onclick="SettingsPage.selectTab('general')">
+        General
+    </button>
+    <button type="button" role="tab" class="settings-tab" data-tab-btn="info" onclick="SettingsPage.selectTab('info')">
+        Info
+    </button>
+</div>
+
+<div class="sipa-card" data-tab-panel="general">
+    <h3>Appearance</h3>
+    <p class="sipa-muted">Toggle between dark and light theme. Preference is persisted in <code>localStorage</code>.</p>
+    <label class="settings-switch">
+        <input id="settings-theme-toggle" type="checkbox" onchange="DefaultLayout.applyTheme(this.checked ? 'dark' : 'light')">
+        <span>Enable Dark Mode</span>
+    </label>
+</div>
+
+<div class="sipa-card" data-tab-panel="info" hidden>
+    <h3>Application Info</h3>
+    <dl class="settings-meta">
+        <dt>Sipa Version</dt>
+        <dd><code id="settings-sipa-version">-</code></dd>
+        <dt>Preset</dt>
+        <dd><code>plain</code></dd>
+        <dt>Template File</dt>
+        <dd><code>app/views/pages/settings/settings.html</code></dd>
+    </dl>
+    <button type="button" class="sipa-btn sipa-btn--outline" onclick="SipaPage.load('home')">
+        Back to Home
+    </button>
+</div>

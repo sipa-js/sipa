@@ -1,0 +1,49 @@
+/*
+  Element style asset file!
+
+  Put your (S)CSS here and it will compile to example-counter.css.
+*/
+
+example-counter {
+  display: block;
+
+  .example-counter__card {
+    text-align: center;
+  }
+
+  .example-counter__header {
+    margin-bottom: 1rem;
+
+    h3 {
+      margin: 0.25rem 0 0;
+    }
+  }
+
+  .example-counter__value {
+    display: flex;
+    justify-content: center;
+    padding: 0.75rem 0 1.25rem;
+  }
+
+  .example-counter__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 4rem;
+    padding: 0.4rem 1.25rem;
+    border-radius: 999px;
+    background: var(--sipa-accent);
+    color: var(--sipa-accent-contrast);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .example-counter__actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+}

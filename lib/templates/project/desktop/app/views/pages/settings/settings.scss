@@ -1,0 +1,75 @@
+/*
+  Page scoped style asset file!
+*/
+*[data-page-id='settings'] {
+  .settings-header {
+    margin-bottom: 1.5rem;
+
+    h1 {
+      margin: 0.35rem 0 0.5rem;
+      color: var(--sipa-highlight);
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .settings-tabs {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    background: var(--sipa-surface-alt);
+    border: 1px solid var(--sipa-border);
+  }
+
+  .settings-tab {
+    padding: 0.45rem 1rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--sipa-text-muted);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+
+    &.is-active {
+      background: var(--sipa-surface);
+      color: var(--sipa-text);
+      box-shadow: var(--sipa-shadow);
+    }
+  }
+
+  .settings-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+    cursor: pointer;
+    font-weight: 500;
+
+    input {
+      width: 1.15rem;
+      height: 1.15rem;
+      accent-color: var(--sipa-accent);
+    }
+  }
+
+  .settings-meta {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.6rem 1.25rem;
+    margin: 0 0 1.25rem;
+
+    dt {
+      color: var(--sipa-text-muted);
+      font-weight: 500;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+}

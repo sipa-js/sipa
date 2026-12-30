@@ -1,5 +1,16 @@
-<div id="top-navi-bar">
-    <h1>{{project_name|upper_word_case}}</h1>
-    <h2 style="color: #63a618; font-weight: normal;">DefaultLayout</h2>
-</div>
-<div id="page-container"></div>
+<header class="sipa-navbar">
+    <div class="sipa-container sipa-navbar__inner">
+        <a class="sipa-navbar__brand" href="#" onclick="event.preventDefault(); SipaPage.load('home');">
+            <span class="sipa-navbar__dot"></span>
+            <span>{{project_name|upper_word_case}}</span>
+        </a>
+        <nav class="sipa-navbar__nav" aria-label="Main navigation">
+            <a href="#" data-nav-page="home" onclick="event.preventDefault(); SipaPage.load('home');">Home</a>
+            <a href="#" data-nav-page="settings" onclick="event.preventDefault(); SipaPage.load('settings');">Settings</a>
+        </nav>
+        <button id="theme-toggle" type="button" class="sipa-btn sipa-btn--outline sipa-navbar__theme" onclick="DefaultLayout.toggleTheme()" aria-label="Toggle color theme">
+            <span data-theme-label>Light Mode</span>
+        </button>
+    </div>
+</header>
+<main id="page-container" class="sipa-container sipa-main"></main>

@@ -1,2 +1,27 @@
-<h3>HomePage</h3>
-Find me at <b><i>app/views/pages/home/home.html</i></b>
+<section class="home-hero">
+    <span class="sipa-eyebrow">Desktop Preset · Plain CSS</span>
+    <h1>Welcome to {{project_name|upper_word_case}}</h1>
+    <p class="sipa-muted">
+        Find this page at <code>app/views/pages/home/home.html</code>. Edit the interactive
+        <code>&lt;example-counter&gt;</code> element at <code>app/assets/elements/example-counter/</code>.
+    </p>
+</section>
+
+<section class="home-grid">
+    <example-counter label="'Click Counter'" count="0"></example-counter>
+
+    <div class="sipa-card home-next">
+        <h3>Next Steps</h3>
+        <p class="sipa-muted">
+            Switch themes, inspect URL-synced tabs, and view Sipa framework details on the Settings page.
+        </p>
+        <div class="home-next__actions">
+            <button type="button" class="sipa-btn sipa-btn--primary" onclick="SipaPage.load('settings')">
+                Open Settings
+            </button>
+            <button type="button" class="sipa-btn sipa-btn--outline" onclick="DefaultLayout.toggleTheme()">
+                Toggle Theme
+            </button>
+        </div>
+    </div>
+</section>

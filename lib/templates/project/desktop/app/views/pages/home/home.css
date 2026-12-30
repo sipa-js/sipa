@@ -1,8 +1,1 @@
-/*
-    !!! WARNING !!!
-
-    Never touch this .css file, as it will be overwritten by
-    the compiled .scss variant
-
-    !!! WARNING !!!
-*/
+*[data-page-id=home] .home-hero{margin-bottom:1.75rem}*[data-page-id=home] .home-hero h1{margin:.35rem 0 .5rem;color:var(--sipa-highlight)}*[data-page-id=home] .home-hero p{max-width:65ch;margin:0}*[data-page-id=home] .home-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:1.25rem;align-items:start}*[data-page-id=home] .home-next__actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.25rem}
