@@ -3,7 +3,7 @@
   <source media="(prefers-color-scheme: light)" srcset="doc/_assets/img/sipa-logo-light.svg">
   <img alt="SIPA Web Framework" src="doc/_assets/img/sipa-logo-light.svg" width="260">
 </picture>
-<br>
+
 [![npm package](https://img.shields.io/npm/v/sipa?color=gray&style=plastic&logo=npm&logoColor=white&labelColor=red)](https://www.npmjs.com/package/sipa)
 ![downloads](https://img.shields.io/npm/dt/sipa?color=blue&style=plastic&label=Downloads&labelColor=beige)
 [![License: LGPLv3](https://img.shields.io/badge/License-LGPLv3-gold.svg?style=plastic&labelColor=beige)](LICENSE)
@@ -17,9 +17,6 @@ But I allow you to use it anyway!
 > I just want to develop with Javascript: The code I write IS the code I run in the browser.
 > Writing Javascript and HTML the old way, but using latest, modern JavaScript! So I can directly run and debug my code in the browser without any special tools. Instantly!
 > No modules! Really? Really! Read more about SIPA in the [docs](https://sipa-js.github.io).
-
-> [!CAUTION]
-> in development, beta state.
 
 To get started or just to read the docs, you are welcome to visit the official Sipa documentation at https://sipa-js.github.io.
 
