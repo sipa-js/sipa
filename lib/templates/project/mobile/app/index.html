@@ -7,11 +7,16 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
     <meta name="generator" content="Sipa web framework" />
     <title>{{description}}</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" sizes="any">
     <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="assets/lib/ionic/css/ionic.bundle.css">
+    <link rel="stylesheet" href="assets/lib/ionic/css/palettes/dark.class.css">
+    <script type="module" src="assets/lib/ionic/ionic.esm.js"></script>
+    <script type="module" src="assets/lib/ionicons/ionicons.esm.js"></script>
     <!---------------===== /HEADER =====--------------->
 
     <!---------------===== LIBS =====--------------->
@@ -26,17 +31,11 @@
     <script type="text/javascript" src="assets/lib/lucky-case/lucky-case.js"></script>
     <script type="text/javascript" src="assets/lib/typifier/typifier.js"></script>
     <script type="text/javascript" src="assets/lib/ruby-nice/ruby-nice.js"></script>
-    <script type="text/javascript" src="assets/lib/onsenui/js/onsenui.magynhard.min.js"></script>
     <script type="text/javascript" src="assets/lib/lodash/lodash.js"></script>
     <script type="text/javascript" src="assets/lib/sipa/sipa.js"></script>
     <!-- /LIB-JS -->
     <!-- LIB-CSS -->
-    <!-- here you can add your css frame work for example -->
-    <link rel="stylesheet" href="assets/lib/onsenui/css/onsenui-core.min.css"></script>
-    <link rel="stylesheet" href="assets/lib/onsenui/css/onsenui.min.css"></script>
-    <link rel="stylesheet" href="assets/lib/onsenui/css/onsenui-fonts.css"></script>
-    <link rel="stylesheet" href="assets/lib/onsenui/css/dark-onsen-css-components.min.css"></script>
-    <link rel="stylesheet" href="assets/lib/onsenui/css/onsen-css-components.min.css"></script>
+    <!-- here you can add your classic stylesheet frameworks -->
     <!-- /LIB-CSS -->
     <!---------------===== /LIBS =====--------------->
 
@@ -66,10 +65,16 @@
     <!-- section for your pages -->
     <!-- PAGE-JS -->
     <script type="text/javascript" src="views/pages/home/home.js"></script>
+    <script type="text/javascript" src="views/pages/home/overview/overview.js"></script>
+    <script type="text/javascript" src="views/pages/home/elements/elements.js"></script>
+    <script type="text/javascript" src="views/pages/home/info/info.js"></script>
     <script type="text/javascript" src="views/pages/settings/settings.js"></script>
     <!-- /PAGE-JS -->
     <!-- PAGE-CSS -->
     <link rel="stylesheet" href="views/pages/home/home.css">
+    <link rel="stylesheet" href="views/pages/home/overview/overview.css">
+    <link rel="stylesheet" href="views/pages/home/elements/elements.css">
+    <link rel="stylesheet" href="views/pages/home/info/info.css">
     <link rel="stylesheet" href="views/pages/settings/settings.css">
     <!-- /PAGE-CSS -->
     <!---------------===== /PAGES =====--------------->
@@ -87,12 +92,10 @@
 
 
     <!---------------===== COMPONENTS =====--------------->
-    <!-- section for your layouts -->
+    <!-- section for your legacy SipaComponent components -->
     <!-- COMPONENT-JS -->
-    <script type="text/javascript" src="assets/components/example-component/example-component.js"></script>
     <!-- /COMPONENT-JS -->
     <!-- COMPONENT-CSS -->
-    <link rel="stylesheet" href="assets/components/example-component/example-component.css">
     <!-- /COMPONENT-CSS -->
     <!---------------===== /COMPONENTS =====--------------->
 
@@ -100,8 +103,10 @@
     <!---------------===== ELEMENTS =====--------------->
     <!-- section for your SipaElement custom elements -->
     <!-- ELEMENT-JS -->
+    <script type="text/javascript" src="assets/elements/example-counter/example-counter.js"></script>
     <!-- /ELEMENT-JS -->
     <!-- ELEMENT-CSS -->
+    <link rel="stylesheet" href="assets/elements/example-counter/example-counter.css">
     <!-- /ELEMENT-CSS -->
     <!---------------===== /ELEMENTS =====--------------->
 

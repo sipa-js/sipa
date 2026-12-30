@@ -1,0 +1,44 @@
+<div class="ion-page">
+    <ion-header>
+        <ion-toolbar>
+            <ion-buttons slot="start">
+                <ion-menu-button></ion-menu-button>
+            </ion-buttons>
+            <ion-title>Sipa Mobile</ion-title>
+            <ion-buttons slot="end">
+                <ion-button onclick="SipaIonicPage.load('settings')" aria-label="Settings">
+                    <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
+                </ion-button>
+            </ion-buttons>
+        </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+        <ion-card>
+            <ion-card-header>
+                <ion-card-subtitle>Sipa + Ionic Framework v8</ion-card-subtitle>
+                <ion-card-title>Welcome Home</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+                <p>
+                    Offline-ready mobile PWA built with classic JavaScript,
+                    <strong>SipaIonicPage</strong> history sync, and <strong>SipaElement</strong>.
+                </p>
+                <div class="home-overview-actions">
+                    <ion-button expand="block" onclick="SipaIonicPage.load('settings')">
+                        <ion-icon slot="start" name="settings-outline"></ion-icon>
+                        Go to Settings
+                    </ion-button>
+                    <ion-button expand="block" fill="outline" onclick="HomeOverviewPage.openDemoModal()">
+                        <ion-icon slot="start" name="layers-outline"></ion-icon>
+                        Open Demo Modal
+                    </ion-button>
+                    <ion-button expand="block" fill="outline" color="secondary" onclick="HomeOverviewPage.openDemoAlert()">
+                        <ion-icon slot="start" name="alert-circle-outline"></ion-icon>
+                        Open Demo Alert
+                    </ion-button>
+                </div>
+            </ion-card-content>
+        </ion-card>
+    </ion-content>
+</div>

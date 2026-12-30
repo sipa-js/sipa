@@ -1,8 +1,6 @@
 /*
-    !!! WARNING !!!
-
-    Never touch this .css file, as it will be overwritten by
-    the compiled .scss variant
-
-    !!! WARNING !!!
+  Page scoped style asset file!
 */
+*[data-page-id=settings] .settings-actions {
+  margin-top: 16px;
+}

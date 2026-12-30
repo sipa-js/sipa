@@ -1,28 +1,24 @@
-<ons-page>
-    <ons-toolbar>
-        <div class="center">Home</div>
-    </ons-toolbar>
+<div class="ion-page">
+    <ion-tabs id="home-tabs">
+        <!-- Each tab lazy-loads its own Sipa page with full lifecycle hooks and scoped SCSS -->
+        <ion-tab tab="overview" data-page="home/overview"></ion-tab>
+        <ion-tab tab="elements" data-page="home/elements"></ion-tab>
+        <ion-tab tab="info" data-page="home/info"></ion-tab>
 
-    <ons-list>
-        <ons-list-header>Sample home page</ons-list-header>
-        <ons-list-item modifier="longdivider">
-            <div class="center">
-                <div>
-                    <div class="item-sub">
-                        Example template for home page.
-                    </div>
-                    <div><br></div>
-                    <div class="item-sub">
-                        Some more OnsenUI sample page content.
-                    </div>
-                </div>
-            </div>
-        </ons-list-item>
-    </ons-list>
-
-    <div style="text-align: center; margin-top: 0px;">
-        <p>
-            <ons-button onclick="SipaOnsenPage.load('settings');">Open settings page</ons-button>
-        </p>
-    </div>
-</ons-page>
+        <!-- Bottom Tab Bar -->
+        <ion-tab-bar slot="bottom">
+            <ion-tab-button tab="overview">
+                <ion-icon name="home-outline"></ion-icon>
+                <ion-label>Home</ion-label>
+            </ion-tab-button>
+            <ion-tab-button tab="elements">
+                <ion-icon name="cube-outline"></ion-icon>
+                <ion-label>Elements</ion-label>
+            </ion-tab-button>
+            <ion-tab-button tab="info">
+                <ion-icon name="information-circle-outline"></ion-icon>
+                <ion-label>Info</ion-label>
+            </ion-tab-button>
+        </ion-tab-bar>
+    </ion-tabs>
+</div>

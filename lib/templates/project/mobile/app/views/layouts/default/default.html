@@ -1,3 +1,33 @@
-<!-- here inside the navigator the page content (pages) is inserted -->
-<ons-navigator animation="slide" swipeable id="navigator"></ons-navigator>
-<!-- page content -->
+<ion-app>
+    <ion-menu content-id="main-content" menu-id="main-menu" type="overlay">
+        <ion-header>
+            <ion-toolbar color="primary">
+                <ion-title>Menu</ion-title>
+            </ion-toolbar>
+        </ion-header>
+        <ion-content>
+            <ion-list>
+                <ion-item button detail="false" onclick="SipaIonicPage.load('home', { tab: 'overview' })">
+                    <ion-icon slot="start" name="home-outline"></ion-icon>
+                    <ion-label>Home</ion-label>
+                </ion-item>
+                <ion-item button detail="false" onclick="SipaIonicPage.load('home', { tab: 'elements' })">
+                    <ion-icon slot="start" name="cube-outline"></ion-icon>
+                    <ion-label>SipaElement</ion-label>
+                </ion-item>
+                <ion-item button detail="false" onclick="SipaIonicPage.load('home', { tab: 'info' })">
+                    <ion-icon slot="start" name="information-circle-outline"></ion-icon>
+                    <ion-label>Info</ion-label>
+                </ion-item>
+                <ion-item button detail="false" onclick="SipaIonicPage.load('settings')">
+                    <ion-icon slot="start" name="settings-outline"></ion-icon>
+                    <ion-label>Settings</ion-label>
+                </ion-item>
+            </ion-list>
+        </ion-content>
+    </ion-menu>
+
+    <div class="ion-page" id="main-content">
+        <ion-nav id="navigator" swipe-gesture="true"></ion-nav>
+    </div>
+</ion-app>

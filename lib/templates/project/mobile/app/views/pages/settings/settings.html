@@ -1,25 +1,38 @@
-<ons-page>
-    <ons-toolbar>
-        <div class="left">
-            <ons-back-button></ons-back-button>
-        </div>
-        <div class="center">Settings</div>
-    </ons-toolbar>
+<div class="ion-page">
+    <ion-header>
+        <ion-toolbar>
+            <ion-buttons slot="start">
+                <ion-back-button></ion-back-button>
+            </ion-buttons>
+            <ion-title>Settings</ion-title>
+        </ion-toolbar>
+    </ion-header>
 
-    <ons-list>
-        <ons-list-header>Sample settings page</ons-list-header>
-        <ons-list-item modifier="longdivider">
-            <div class="center">
-                <div>
-                    <div class="item-sub">
-                        Example template for settings page.
-                    </div>
-                    <div><br></div>
-                    <div class="item-sub">
-                        Some more OnsenUI sample page content.
-                    </div>
-                </div>
-            </div>
-        </ons-list-item>
-    </ons-list>
-</ons-page>
+    <ion-content class="ion-padding">
+        <ion-list inset="true">
+            <ion-item>
+                <ion-icon slot="start" name="moon-outline"></ion-icon>
+                <ion-toggle id="settings-dark-mode-toggle" justify="space-between">
+                    Dark Mode
+                </ion-toggle>
+            </ion-item>
+            <ion-item>
+                <ion-icon slot="start" name="git-network-outline"></ion-icon>
+                <ion-label class="ion-text-wrap">
+                    <h3>History Tree Deep-Link</h3>
+                    <p>
+                        Opening <code>?page=settings</code> directly seeds <code>home</code> beneath it,
+                        so pressing Back navigates cleanly to <code>home</code> instead of closing the PWA.
+                    </p>
+                </ion-label>
+            </ion-item>
+        </ion-list>
+
+        <div class="settings-actions">
+            <ion-button expand="block" fill="outline" onclick="SipaIonicPage.popPage()">
+                <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
+                Go Back
+            </ion-button>
+        </div>
+    </ion-content>
+</div>

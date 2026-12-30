@@ -1,0 +1,25 @@
+/*
+  Element style asset file!
+
+  Put your (S)CSS here and it will compile to example-counter.css.
+*/
+example-counter {
+  display: block;
+}
+example-counter .example-counter__value {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 16px;
+}
+example-counter .example-counter__value ion-badge {
+  font-size: 1.75rem;
+  padding: 8px 20px;
+  border-radius: 999px;
+}
+example-counter .example-counter__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}

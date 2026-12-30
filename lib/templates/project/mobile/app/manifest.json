@@ -3,13 +3,13 @@
   "name": "{{description}}",
   "version": "{{version}}",
   "author": "{{author}}",
-  "description": "My mobile app, powered by SipaJS and OnsenUI!",
+  "description": "My mobile app, powered by SipaJS and Ionic Framework!",
   "start_url": "/",
   "scope": "/",
   "id": "/{{project_name|snake_case}}/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#ffffff",
+  "theme_color": "#0054e9",
   "icons": [
     {
       "src": "/assets/img/example.png",

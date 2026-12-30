@@ -1,0 +1,9 @@
+/*
+  Page scoped style asset file for the overview tab.
+*/
+*[data-page-id="home/overview"] .home-overview-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}

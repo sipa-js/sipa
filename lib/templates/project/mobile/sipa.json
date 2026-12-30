@@ -35,13 +35,21 @@
       "favicon.svg": "favicon.svg",
       "manifest.json": "manifest.json",
       "files": "files",
-      "assets/img": "assets/img"
+      "assets/img": "assets/img",
+      "assets/lib/ionic": "assets/lib/ionic",
+      "assets/lib/ionicons": "assets/lib/ionicons"
     },
     "ignored_files": [
+      "assets/lib/ionic/**/*.js",
+      "assets/lib/ionic/**/*.css",
+      "assets/lib/ionicons/**/*.js"
     ]
   },
   "indexer": {
     "ignored_files": [
+      "assets/lib/ionic/**/*.js",
+      "assets/lib/ionic/**/*.css",
+      "assets/lib/ionicons/**/*.js"
     ]
   },
   "hooks": {
