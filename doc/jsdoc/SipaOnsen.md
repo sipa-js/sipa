@@ -1,9 +1,9 @@
 <a name="SipaOnsen"></a>
 
-## SipaOnsen
-SipaOnsen
+## ~~SipaOnsen~~
+***Deprecated***
 
-Framework core class to provide core functionality for OnsenUI.
+SipaOnsen
 <a name="SipaOnsen.init"></a>
 
 ### SipaOnsen.init(init_function)

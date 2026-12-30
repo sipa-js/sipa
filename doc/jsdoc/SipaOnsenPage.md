@@ -1,11 +1,11 @@
 <a name="String"></a>
 
-## SipaOnsenPage
+## ~~SipaOnsenPage~~
+***Deprecated***
+
 SipaOnsenPage
 
-Tool class with page loader with included router for OnsenUI (mobile).
-
-* [SipaOnsenPage](#SipaOnsenPage)
+* ~~[SipaOnsenPage](#SipaOnsenPage)~~
     * [.config](#SipaOnsenPage.config) : [<code>Config</code>](#SipaOnsenPage.Config)
     * [.load(page_id, options)](#SipaOnsenPage.load)
     * [.getOnsenNavigator()](#SipaOnsenPage.getOnsenNavigator) &rarr; <code>Element</code>

@@ -1,11 +1,11 @@
 <a name="SipaOnsenHooks"></a>
 
-## SipaOnsenHooks
+## ~~SipaOnsenHooks~~
+***Deprecated***
+
 SipaOnsenHooks
 
-App hook manager extending SipaHooks with additional hooks for OnsenUI (mobile).
-
-* [SipaOnsenHooks](#SipaOnsenHooks)
+* ~~[SipaOnsenHooks](#SipaOnsenHooks)~~
     * [.beforeShowPage(type, func, page_id)](#SipaOnsenHooks.beforeShowPage)
     * [.beforeHidePage(type, func, page_id)](#SipaOnsenHooks.beforeHidePage)
 

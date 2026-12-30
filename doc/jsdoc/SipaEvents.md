@@ -37,7 +37,7 @@ Valid element names ensure that only known events are used and will otherwise th
 
 | Param | Type | Description |
 | --- | --- | --- |
-| [...valid_event_names] | <code>string</code> | define the available, valid event names |
+| [...valid_event_names] | <code>string</code> | define the available, valid event names. Pass them as individual arguments (preferred). Passing a single array of names is also supported for legacy compatibility. |
 
 
 **Example**
@@ -47,7 +47,7 @@ Valid element names ensure that only known events are used and will otherwise th
    // ...
 
    events() {
-          return this._events ??= new SipaEvents(['click','delete','update']);
+          return this._events ??= new SipaEvents('click','delete','update');
    }
 
    onClick() {
