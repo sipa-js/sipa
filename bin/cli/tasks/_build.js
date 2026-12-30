@@ -170,6 +170,18 @@ class SipaCliBuild {
         const self = SipaCliBuild;
         const config = SipaCliTools.readProjectSipaConfig();
         const target_dist = args['dist-path'] ? SipaCliTools.normalizePath(args['dist-path']) : SipaCliTools.projectDefaultDistPath();
+        // compile Tailwind CSS (if enabled in sipa.json) before copying static files
+        const tailwind_config = SipaCliServer._tailwindConfig(config);
+        if (tailwind_config.enabled) {
+            SipaCliTools.printLine(`→ compile Tailwind CSS (${chalk.green(tailwind_config.input)} → ${chalk.green(tailwind_config.output)}) ...`);
+            SipaCliServer.runTailwind({
+                watch: false,
+                minify: !args['no-minify-css'],
+                log: false,
+                sync: true,
+                config,
+            });
+        }
         // compile SASS to CSS before processing
         SipaCliServer.runSass(`--update ${SipaCliServer._sassWatchPathsInline()} --no-source-map --style=compressed`, false, true);
         const index_css_files = SipaCliIndexManager.getStyleEntries();

@@ -14,6 +14,7 @@ class SipaCliNew {
     static optionDefinitions() {
         return [
             { name: 'type', type: String, description: 'Project type: desktop or mobile' },
+            { name: 'preset', type: String, description: 'Desktop CSS preset: plain, bootstrap, pico, or tailwind' },
             { name: 'name', type: String, description: 'Project name' },
             { name: 'version', type: String, description: 'Initial version' },
             { name: 'author', type: String, description: 'Author name' },
@@ -50,6 +51,27 @@ class SipaCliNew {
             project_type = SipaCliTools.cliQuestion(`Please choose your project type (${options.join(",")})`, options, 'desktop', true);
         }
         self.project_type = project_type;
+
+        if (args.preset && !self.DESKTOP_PRESETS.includes(args.preset)) {
+            console.log(chalk.red(`  Invalid preset '${args.preset}'. Valid options: ${self.DESKTOP_PRESETS.join(', ')}`));
+            process.exit(1);
+        }
+        if (project_type === 'desktop') {
+            if (args.preset) {
+                self.project_preset = args.preset;
+            } else if (!args.type) {
+                let section = SipaCliTools.colorizeValues(self.SECTIONS.new_presets, ['desc'], 'green');
+                console.log(commandLineUsage(section));
+                self.project_preset = SipaCliTools.cliQuestion(`Please choose your desktop CSS preset (${self.DESKTOP_PRESETS.join(',')})`, self.DESKTOP_PRESETS, 'plain', true);
+            } else {
+                self.project_preset = 'plain';
+            }
+        } else {
+            if (args.preset) {
+                console.log(chalk.yellow(`  Warning: --preset '${args.preset}' only applies to desktop projects and will be ignored.`));
+            }
+            self.project_preset = null;
+        }
 
         let project_name = args.name;
         if (project_name) {
@@ -93,9 +115,28 @@ class SipaCliNew {
         const template_src = SipaCliTools.sipaRootPath() + '/lib/templates/project/' + self.project_type;
         fs.copySync(template_src, project_dir);
         SipaCliTools.printLine(chalk.green('done'));
+        // apply desktop CSS preset overlay if selected
+        if (self.project_type === 'desktop' && self.project_preset && self.project_preset !== 'plain') {
+            SipaCliTools.print(`Applying desktop preset '${self.project_preset}' ...`);
+            const overlay_src = SipaCliTools.sipaRootPath() + '/lib/templates/presets/desktop/' + self.project_preset;
+            fs.copySync(overlay_src, project_dir, { overwrite: true });
+            SipaCliTools.printLine(chalk.green('done'));
+        }
         // fit project files
         SipaCliTools.printLine();
         SipaCliTools.print(`Fitting project template ...`);
+        const sipa_pkg = require('../../../package.json');
+        const dev_dependencies = {
+            "@vitest/browser-playwright": "^5.1.2",
+            "playwright": "^1.66.1",
+            "ruby-nice": "^0.3.3",
+            "sipa": "^0.9.37",
+            "vite": "^8.4.6",
+            "vitest": "^5.1.2"
+        };
+        if (self.project_type === 'desktop' && self.project_preset === 'tailwind') {
+            dev_dependencies["tailwindcss"] = sipa_pkg.dependencies?.tailwindcss || "^4";
+        }
         const package_json = {
             name: LuckyCase.toDashCase(self.options.project_name),
             description: self.options.project_name,
@@ -108,14 +149,7 @@ class SipaCliNew {
                 "test:browser": "VITEST_HEADED=1 vitest run",
                 "test:browser:watch": "VITEST_HEADED=1 vitest"
             },
-            devDependencies: {
-                "@vitest/browser-playwright": "^5.1.2",
-                "playwright": "^1.66.1",
-                "ruby-nice": "^0.3.3",
-                "sipa": "^0.9.37",
-                "vite": "^8.4.6",
-                "vitest": "^5.1.2"
-            }
+            devDependencies: dev_dependencies
         };
         const final_json = JSON.stringify(package_json, null, 2);
         SipaCliTools.writeFile(project_dir + '/package.json', final_json);
@@ -145,6 +179,8 @@ class SipaCliNew {
         console.log(usage);
     }
 }
+
+SipaCliNew.DESKTOP_PRESETS = ['plain', 'bootstrap', 'pico', 'tailwind'];
 
 SipaCliNew.options = {
     project_name: null,
@@ -191,7 +227,18 @@ SipaCliNew.SECTIONS.new_types = [
             '',
             `When choosing '{green mobile}', your project will be created with a mobile PWA project template based on Ionic Framework. {underline.blue https://ionicframework.com}`,
             '',
-            "When choosing '{green desktop}', your project will be created with basic example to create web applications! Then you can add your CSS framework of choice later! In doubt, choose '{green desktop}'!",
+            "When choosing '{green desktop}', you can pick a CSS preset ({green plain}, {green bootstrap}, {green pico}, or {green tailwind}) with ready-to-use pages and a SipaElement example! In doubt, choose '{green desktop}'!",
+        ]
+    }
+];
+SipaCliNew.SECTIONS.new_presets = [
+    {
+        header: 'Choose your desktop CSS preset!',
+        content: [
+            `{green plain}     — Dependency-free semantic CSS with CSS custom properties (default)`,
+            `{green bootstrap} — Bootstrap 5 (vendored offline, incl. navbar, cards, modal & dark mode)`,
+            `{green pico}      — Pico CSS v2 (vendored offline, classless semantic HTML & dark mode)`,
+            `{green tailwind}  — Tailwind CSS v4 (built-in watcher & build via Sipa CLI, no local install needed)`,
         ]
     }
 ];
@@ -204,6 +251,7 @@ SipaCliNew.SECTIONS.new_help = [
         header: 'Options',
         optionList: [
             { name: 'type', typeLabel: '{underline String}', description: 'Project type: desktop or mobile' },
+            { name: 'preset', typeLabel: '{underline String}', description: 'Desktop CSS preset: plain, bootstrap, pico, or tailwind' },
             { name: 'name', typeLabel: '{underline String}', description: 'Project name' },
             { name: 'version', typeLabel: '{underline String}', description: 'Initial version' },
             { name: 'author', typeLabel: '{underline String}', description: 'Author name' },

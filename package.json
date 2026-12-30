@@ -59,6 +59,9 @@
   ],
   "dependencies": {
     "@ionic/core": "^8",
+    "@picocss/pico": "^2.1.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "bootstrap": "^5.3.9",
     "chalk": "^4.1.0",
     "command-line-args": "^5.1.1",
     "command-line-usage": "^6.1.1",
@@ -76,6 +79,7 @@
     "ruby-nice": "^0.2.8",
     "sass": "^1.32.0",
     "sipa-live-server": "^0.1.0",
+    "tailwindcss": "^4.3.5",
     "terser": "^5.10.0",
     "typifier": "^0.2.1"
   },

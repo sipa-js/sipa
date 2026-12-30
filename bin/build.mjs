@@ -14,6 +14,7 @@ import SipaCliTools from './cli/_tools.js';
 
 const sipa_build_destination_dir = './lib/templates/project/desktop/app/assets/lib/sipa/';
 const sipa_mobile_build_destination_dir = './lib/templates/project/mobile/app/assets/lib/sipa/';
+const sipa_desktop_presets_dir = './lib/templates/presets/desktop/';
 const should_bump = !process.argv.includes('--no-bump');
 
 const build_exclusion_markers = [
@@ -143,6 +144,15 @@ const copy_static_files = [
 
     ['./node_modules/morphdom/dist/morphdom-umd.js', File.expandPath(sipa_mobile_build_destination_dir + '/../morphdom/') + '/morphdom.js'],
     ['./node_modules/morphdom/LICENSE', File.expandPath(sipa_mobile_build_destination_dir + '/../morphdom/') + '/LICENSE'],
+
+    // 'desktop' preset: bootstrap
+    ['./node_modules/bootstrap/dist/css/bootstrap.min.css', File.expandPath(sipa_desktop_presets_dir + 'bootstrap/app/assets/lib/bootstrap/') + '/bootstrap.min.css'],
+    ['./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js', File.expandPath(sipa_desktop_presets_dir + 'bootstrap/app/assets/lib/bootstrap/') + '/bootstrap.bundle.min.js'],
+    ['./node_modules/bootstrap/LICENSE', File.expandPath(sipa_desktop_presets_dir + 'bootstrap/app/assets/lib/bootstrap/') + '/LICENSE'],
+
+    // 'desktop' preset: pico
+    ['./node_modules/@picocss/pico/css/pico.min.css', File.expandPath(sipa_desktop_presets_dir + 'pico/app/assets/lib/pico/') + '/pico.min.css'],
+    ['./node_modules/@picocss/pico/LICENSE.md', File.expandPath(sipa_desktop_presets_dir + 'pico/app/assets/lib/pico/') + '/LICENSE.md'],
 ];
 
 function version() {
