@@ -592,6 +592,9 @@ class SipaPage {
             {param_name: 'config', param_value: config, expected_type: 'Object'},
         ]);
         self.config = config;
+        if (typeof SipaBasicView !== 'undefined') {
+            SipaBasicView._active_navigator = self;
+        }
         // init only when running in browser
         if (typeof window !== 'undefined') {
             SipaPage.initHistoryState();

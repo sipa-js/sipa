@@ -62,15 +62,28 @@ class SipaBasicView {
      */
     static isLoaded() {
         const self = SipaBasicView;
-        const navigator = SipaPage.isInitialized() ? SipaPage : SipaOnsenPage.isInitialized() ? SipaOnsenPage : false;
+        const navigator = self._active_navigator
+            || (typeof SipaPage !== 'undefined' && SipaPage.isInitialized() ? SipaPage
+                : (typeof SipaIonicPage !== 'undefined' && SipaIonicPage.isInitialized() ? SipaIonicPage
+                    : (typeof SipaOnsenPage !== 'undefined' && SipaOnsenPage.isInitialized() ? SipaOnsenPage : false)));
         if(navigator === false) {
-            throw `SipaPage.setConfig or SipaOnsenPage.setConfig was not executed before application start.`;
+            throw `SipaPage.setConfig, SipaIonicPage.setConfig, or SipaOnsenPage.setConfig was not executed before application start.`;
         }
         // no page loaded at all
         if(!navigator.currentPageId()) {
             return false;
         } else if(this.type() === 'page') {
-            return (LuckyCase.toPascalCase(navigator.extractIdOfTemplate(navigator.currentPageId().replace(/\//g,'-'))) + 'Page').endsWith(this.className() );
+            const matches_page = (LuckyCase.toPascalCase(navigator.extractIdOfTemplate(navigator.currentPageId().replace(/\//g,'-'))) + 'Page').endsWith(this.className());
+            if (matches_page) {
+                return true;
+            }
+            if (typeof navigator.currentTabPageId === 'function') {
+                const tab_page_id = navigator.currentTabPageId();
+                if (tab_page_id) {
+                    return (LuckyCase.toPascalCase(navigator.extractIdOfTemplate(tab_page_id.replace(/\//g,'-'))) + 'Page').endsWith(this.className());
+                }
+            }
+            return false;
         } else {
             return (LuckyCase.toPascalCase(navigator.extractIdOfTemplate(navigator.currentLayoutId().replace(/\//g,'-'))) + 'Layout').endsWith(this.className());
         }
@@ -121,3 +134,5 @@ class SipaBasicView {
         }
     }
 }
+
+SipaBasicView._active_navigator = null;

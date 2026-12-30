@@ -1,6 +1,8 @@
 /**
  * SipaOnsenHooks
  *
+ * @deprecated Use {@link SipaIonicHooks} instead.
+ *
  * App hook manager extending SipaHooks with additional hooks for OnsenUI (mobile).
  */
 
