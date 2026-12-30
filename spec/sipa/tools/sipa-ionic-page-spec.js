@@ -96,6 +96,29 @@ describe('SipaIonicPage', () => {
             expect(SipaUrl.getAnchor()).toEqual(undefined);
         });
 
+        it('preserves initial deep-link params and restores them on popPage when config.keep_params is false', async () => {
+            SipaIonicPage.reset();
+            SipaIonicPage.setConfig({
+                default_layout: 'ionic',
+                keep_anchor: false,
+                keep_params: false,
+                sync_history: true,
+                push_tab_history: true,
+                handle_overlay_back_button: true,
+            });
+            window.history.replaceState(null, '', SipaUrl.setParamsOfUrl(SipaUrl.getUrlWithoutParamsAndAnchor(SipaUrl.getUrl()), { page: 'ionic-home', ref: 'deep' }));
+
+            await SipaIonicPage.load('ionic-home');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-home', ref: 'deep' });
+
+            await SipaIonicPage.load('ionic-details');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-details' });
+
+            await SipaIonicPage.popPage();
+            expect(SipaIonicPage.currentPageId()).toEqual('ionic-home');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-home', ref: 'deep' });
+        });
+
         it('supports replace: true without growing stack depth', async () => {
             await SipaIonicPage.load('ionic-home');
             await SipaIonicPage.load('ionic-details');
@@ -484,6 +507,74 @@ describe('SipaIonicPage', () => {
 
             await expect(first).rejects.toThrow('enqueue failure');
             await expect(second).resolves.toEqual('recovered');
+        });
+    });
+
+    describe('share_params', () => {
+        it('shares global and grouped params across pages, updates on popPage, removes cleanly, and survives simulated reload on a foreign page', async () => {
+            const config = {
+                default_layout: 'ionic',
+                keep_anchor: false,
+                keep_params: false,
+                share_params: {
+                    locale: 'global',
+                    date_from: ['ionic-home', 'ionic-details'],
+                },
+                sync_history: true,
+                push_tab_history: true,
+                handle_overlay_back_button: true,
+            };
+            SipaIonicPage.reset();
+            SipaIonicPage.setConfig(config);
+            window.history.replaceState(null, '', SipaUrl.setParamsOfUrl(SipaUrl.getUrlWithoutParamsAndAnchor(SipaUrl.getUrl()), {
+                page: 'ionic-home',
+                locale: 'de',
+                date_from: '2026-01-01',
+            }));
+
+            await SipaIonicPage.load('ionic-home');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-home', locale: 'de', date_from: '2026-01-01' });
+
+            // Foreign page ionic-settings keeps global locale but hides date_from
+            await SipaIonicPage.load('ionic-settings');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-settings', locale: 'de' });
+
+            // Navigating onward to participating ionic-details restores date_from
+            await SipaIonicPage.load('ionic-details');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-details', locale: 'de', date_from: '2026-01-01' });
+
+            // Updating shared params on ionic-details propagates back to ionic-home via popPage
+            SipaUrl.setParam('locale', 'en');
+            SipaUrl.setParam('date_from', '2026-03-15');
+            await SipaIonicPage.popPage({ times: 2 });
+            expect(SipaIonicPage.currentPageId()).toEqual('ionic-home');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-home', locale: 'en', date_from: '2026-03-15' });
+
+            // Removing a shared param on ionic-details removes it on ionic-home upon popPage
+            await SipaIonicPage.load('ionic-details');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-details', locale: 'en', date_from: '2026-03-15' });
+            SipaUrl.removeParam('date_from');
+            await SipaIonicPage.popPage();
+            expect(SipaIonicPage.currentPageId()).toEqual('ionic-home');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-home', locale: 'en' });
+
+            // Simulate reload on non-participating ionic-settings with date_from stored in sessionStorage
+            SipaUrl.setParam('date_from', '2026-04-20');
+            await SipaIonicPage.load('ionic-settings');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-settings', locale: 'en' });
+
+            SipaIonicPage._detachGlobalListeners();
+            SipaIonicPage._disconnectNavigatorListeners();
+            SipaIonicPage._stack = [];
+            SipaIonicPage._is_first_load = true;
+            SipaIonicPage._history_tree_loaded = false;
+            SipaUrl._shared_params_memory = {};
+            SipaIonicPage.setConfig(config);
+
+            await SipaIonicPage.load('ionic-settings');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-settings', locale: 'en' });
+            await SipaIonicPage.load('ionic-home');
+            expect(SipaUrl.getParams()).toEqual({ page: 'ionic-home', locale: 'en', date_from: '2026-04-20' });
         });
     });
 });

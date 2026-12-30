@@ -349,6 +349,9 @@ class SipaIonicPage {
             }
             return Promise.resolve(false);
         }
+        if (self.currentPageId() && typeof SipaUrl !== 'undefined' && typeof SipaUrl._syncSharedParamsFromPage === 'function') {
+            SipaUrl._syncSharedParamsFromPage(self.config?.share_params, self.currentPageId(), SipaUrl.getParams());
+        }
         const requested_times = Math.max(1, parseInt(options.times || 1, 10));
         const times = Math.min(requested_times, self._stack.length - 1);
         const consumed_overlays = self._consumeOpenOverlays();
@@ -418,6 +421,7 @@ class SipaIonicPage {
             animated: true,
             keep_anchor: false,
             keep_params: true,
+            share_params: {},
             cache_page_layout_requests: false,
             preserve_script_link_tags: true,
             history_trees: [],
@@ -472,6 +476,9 @@ class SipaIonicPage {
         self._session_id = null;
         $('body').removeAttr('data-page-id');
         $('body').removeAttr('data-layout-id');
+        if (typeof SipaUrl !== 'undefined' && typeof SipaUrl._clearSharedParamsStore === 'function') {
+            SipaUrl._clearSharedParamsStore();
+        }
     }
 
     // ------------ internal transition implementation ------------
@@ -529,6 +536,8 @@ class SipaIonicPage {
             ? self.config.default_layouts[page_id]
             : self.config.default_layout;
 
+        const explicit_keep_params = Typifier.isBoolean(options.keep_params) ? options.keep_params : undefined;
+        const explicit_keep_anchor = Typifier.isBoolean(options.keep_anchor) ? options.keep_anchor : undefined;
         const default_options = {
             layout_id: configured_layout,
             keep_anchor: Typifier.isBoolean(self.config.keep_anchor) ? self.config.keep_anchor : false,
@@ -537,8 +546,25 @@ class SipaIonicPage {
         const merged = SipaHelper.mergeOptions(default_options, options);
         const layout_id = self.extractIdOfTemplate(merged.layout_id, {type: 'layout'});
 
-        const target_params = self._buildTargetParams(page_id, merged, inline_params);
-        const target_anchor = self._buildTargetAnchor(merged, inline_anchor);
+        const share_config = self.config?.share_params;
+        if (typeof SipaUrl !== 'undefined' && typeof SipaUrl._syncSharedParamsFromPage === 'function') {
+            if (self._is_first_load) {
+                SipaUrl._syncSharedParamsFromPage(share_config, page_id, SipaUrl.getParams());
+            } else if (self.currentPageId()) {
+                SipaUrl._syncSharedParamsFromPage(share_config, self.currentPageId(), SipaUrl.getParams());
+            }
+            SipaUrl._applyExplicitParamsToSharedStore(
+                share_config,
+                page_id,
+                Object.assign({}, inline_params, options.params || {}),
+                options.remove_params
+            );
+        }
+
+        const preserve_initial_params = self._is_first_load && explicit_keep_params !== false;
+        const preserve_initial_anchor = self._is_first_load && explicit_keep_anchor !== false;
+        const target_params = self._buildTargetParams(page_id, merged, inline_params, preserve_initial_params);
+        const target_anchor = self._buildTargetAnchor(merged, inline_anchor, preserve_initial_anchor);
         const desired_tab_hint = self._resolveDesiredTabHint(merged, inline_params, self._is_first_load);
 
         const last_page_id = self.currentPageId();
@@ -982,6 +1008,10 @@ class SipaIonicPage {
         self._stack = self._stack.slice(0, target_index + 1);
         for (const entry of removed) {
             self._fireDestroyEntry(entry, revealed.page_id);
+        }
+        self._applySharedParamsToEntry(revealed);
+        if (self._isSyncHistoryEnabled() && typeof window !== 'undefined') {
+            window.history.replaceState(self._buildHistoryState(revealed), '', self._buildUrl(revealed.params, revealed.anchor));
         }
         $('body').attr('data-page-id', revealed.page_id);
         self._fireShow(revealed, prev_top.page_id);
@@ -1828,7 +1858,11 @@ class SipaIonicPage {
                 if (has_tabs && resolved_tab) {
                     await self._activateTabElement(entry, resolved_tab);
                 }
+                self._applySharedParamsToEntry(entry);
                 self._stack.push(entry);
+                if (self._isSyncHistoryEnabled() && typeof window !== 'undefined') {
+                    window.history.replaceState(self._buildHistoryState(entry), '', self._buildUrl(entry.params, entry.anchor));
+                }
                 $('body').attr('data-page-id', state.page_id);
                 self._fireInitAndShow(state.page_id, old_top ? old_top.page_id : undefined, entry);
             });
@@ -1892,9 +1926,41 @@ class SipaIonicPage {
      * Compute target query parameter object (always including `page: page_id`).
      * @private
      */
-    static _buildTargetParams(page_id, options, inline_params) {
-        const current_params = options.keep_params ? Object.assign({}, SipaUrl.getParams()) : {};
-        const merged_params = Object.assign({}, current_params, inline_params || {}, options.params || {});
+    static _applySharedParamsToEntry(entry) {
+        const self = SipaIonicPage;
+        const share_config = self.config?.share_params;
+        if (!share_config || !entry || typeof SipaUrl === 'undefined' || typeof SipaUrl._getSharedParamsForPage !== 'function') {
+            return false;
+        }
+        entry.params = entry.params && typeof entry.params === 'object' ? Object.assign({}, entry.params) : {};
+        let changed = false;
+        const removed_keys = SipaUrl._getRemovedSharedParamsForPage(share_config, entry.page_id, entry.params);
+        for (const key of removed_keys) {
+            delete entry.params[key];
+            changed = true;
+        }
+        const shared_params = SipaUrl._getSharedParamsForPage(share_config, entry.page_id);
+        for (const [key, val] of Object.entries(shared_params)) {
+            if (entry.params[key] !== val) {
+                entry.params[key] = val;
+                changed = true;
+            }
+        }
+        entry.params.page = entry.page_id;
+        return changed;
+    }
+
+    /**
+     * Compute target query parameter object (always including `page: page_id`).
+     * @private
+     */
+    static _buildTargetParams(page_id, options, inline_params, preserve_initial = false) {
+        const self = SipaIonicPage;
+        const current_params = (options.keep_params || preserve_initial) ? Object.assign({}, SipaUrl.getParams()) : {};
+        const shared_params = (typeof SipaUrl !== 'undefined' && typeof SipaUrl._getSharedParamsForPage === 'function')
+            ? SipaUrl._getSharedParamsForPage(self.config?.share_params, page_id)
+            : {};
+        const merged_params = Object.assign({}, current_params, shared_params, inline_params || {}, options.params || {});
         if (Array.isArray(options.remove_params)) {
             for (const key of options.remove_params) {
                 delete merged_params[key];
@@ -1908,14 +1974,14 @@ class SipaIonicPage {
      * Compute target anchor (without leading `#`).
      * @private
      */
-    static _buildTargetAnchor(options, inline_anchor) {
+    static _buildTargetAnchor(options, inline_anchor, preserve_initial = false) {
         if (typeof options.anchor === 'string') {
             return options.anchor;
         }
         if (typeof inline_anchor === 'string') {
             return inline_anchor;
         }
-        if (options.keep_anchor) {
+        if (options.keep_anchor || preserve_initial) {
             return SipaUrl.getAnchor();
         }
         return undefined;
@@ -2079,6 +2145,7 @@ SipaIonicPage._OVERLAY_EVENTS = [
  * @property {Array<Array<string>>} [history_trees] Parent stack trees for deep-linked pages
  * @property {boolean} [keep_anchor=false] Keep URL anchor across page loads
  * @property {boolean} [keep_params=true] Keep URL query parameters across page loads
+ * @property {Object<string, ('global'|'*'|Array<string>)>} [share_params={}] Share specific query parameters globally (`'global'` / `'*'`) or across selected pages (supports `*` wildcards such as `'reports/*'`), persisted per tab in `sessionStorage`
  * @property {boolean} [cache_page_layout_requests=false] Enable jQuery AJAX cache for view requests
  * @property {boolean} [preserve_script_link_tags=true] Preserve `<script>` and `<link>` children of `<body>` on layout change
  * @property {boolean} [sync_history=true] Synchronize `<ion-nav>` stack with Browser History API for Android PWA back button support

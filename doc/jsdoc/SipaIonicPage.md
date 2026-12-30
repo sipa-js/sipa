@@ -248,6 +248,7 @@ Primarily useful for unit testing.
 | [history_trees] | <code>Array.&lt;Array.&lt;string&gt;&gt;</code> |  | Parent stack trees for deep-linked pages |
 | [keep_anchor] | <code>boolean</code> | <code>false</code> | Keep URL anchor across page loads |
 | [keep_params] | <code>boolean</code> | <code>true</code> | Keep URL query parameters across page loads |
+| [share_params] | <code>Object.&lt;string, (&#x27;global&#x27;\|&#x27;\*&#x27;\|Array.&lt;string&gt;)&gt;</code> | <code>{}</code> | Share specific query parameters globally (`'global'` / `'*'`) or across selected pages (supports `*` wildcards such as `'reports/*'`), persisted per tab in `sessionStorage` |
 | [cache_page_layout_requests] | <code>boolean</code> | <code>false</code> | Enable jQuery AJAX cache for view requests |
 | [preserve_script_link_tags] | <code>boolean</code> | <code>true</code> | Preserve `<script>` and `<link>` children of `<body>` on layout change |
 | [sync_history] | <code>boolean</code> | <code>true</code> | Synchronize `<ion-nav>` stack with Browser History API for Android PWA back button support |

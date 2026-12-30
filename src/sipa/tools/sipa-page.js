@@ -59,27 +59,42 @@ class SipaPage {
             keep_anchor: Typifier.isBoolean(self.config.keep_anchor) ? self.config.keep_anchor : false,
             keep_params: Typifier.isBoolean(self.config.keep_params) ? self.config.keep_params : true,
         }
+        const explicit_keep_params = Typifier.isBoolean(options.keep_params) ? options.keep_params : undefined;
+        const explicit_keep_anchor = Typifier.isBoolean(options.keep_anchor) ? options.keep_anchor : undefined;
+        const from_popstate = Boolean(options._from_popstate);
+        const share_config = self.config?.share_params;
+        const inline_params = SipaUrl.getParamsOfUrl(page_id);
+        const explicit_options_params = options.params ? Object.assign({}, options.params) : null;
         const new_page_id = self.extractIdOfTemplate(page_id, {type: 'page'});
         if (!options.layout_id && self.config.default_layouts && self.config.default_layouts.hasOwnProperty(new_page_id)) {
             options.layout_id = self.config.default_layouts[new_page_id];
         }
         options = SipaHelper.mergeOptions(default_options, options);
+        const last_page_id = self.currentPageId();
+        const is_first_load = !last_page_id;
+        const should_keep_params = options.keep_params || (is_first_load && explicit_keep_params !== false);
+        const should_keep_anchor = options.keep_anchor || (is_first_load && explicit_keep_anchor !== false);
+        if (!from_popstate && typeof SipaUrl !== 'undefined' && typeof SipaUrl._syncSharedParamsFromPage === 'function') {
+            if (is_first_load) {
+                SipaUrl._syncSharedParamsFromPage(share_config, new_page_id, SipaUrl.getParams());
+            } else {
+                SipaUrl._syncSharedParamsFromPage(share_config, last_page_id, SipaUrl.getParams());
+            }
+            const explicit_for_store = Object.assign({}, inline_params, explicit_options_params || {});
+            SipaUrl._applyExplicitParamsToSharedStore(share_config, new_page_id, explicit_for_store, options.remove_params);
+        }
         if (!options.anchor && SipaUrl.getAnchorOfUrl(page_id)) {
             options.anchor = SipaUrl.getAnchorOfUrl(page_id);
-        } else if (!options.anchor && !options.keep_anchor && !SipaUrl.getAnchorOfUrl(page_id)) {
-            SipaUrl.removeAnchor();
         }
-        if (!options.params && Object.keys(SipaUrl.getParamsOfUrl(page_id)).length > 0) {
-            if (options.keep_params) {
-                options.params = SipaHelper.mergeOptions(SipaUrl.getParams(), SipaUrl.getParamsOfUrl(page_id));
+        if (!options.params && Object.keys(inline_params).length > 0) {
+            if (should_keep_params) {
+                options.params = SipaHelper.mergeOptions(SipaUrl.getParams(), inline_params);
             } else {
-                options.params = SipaUrl.getParamsOfUrl(page_id);
+                options.params = inline_params;
             }
+        } else if (options.params && Object.keys(inline_params).length > 0) {
+            options.params = Object.assign({}, inline_params, options.params);
         }
-        if (!options.keep_params) {
-            SipaUrl.removeParams(Object.keys(SipaUrl.getParams()));
-        }
-        const last_page_id = self.currentPageId();
         const layout_id = self.extractIdOfTemplate(options.layout_id, {type: 'layout'});
         const page_path = self._makeFullPath(new_page_id, {type: 'page'});
         const j_body = $('body');
@@ -100,19 +115,48 @@ class SipaPage {
                         const load_function = () => {
                             j_container.html(data);
                             SipaHooks.beforeInitPage('trigger');
-                            if (options.stack_page) {
-                                self.stackHistoryState({page_id: new_page_id, layout_id: layout_id, options: options});
-                            }
-                            if (options.params) {
-                                SipaUrl.setParams(options.params);
-                            }
-                            if (options.remove_params) {
-                                SipaUrl.removeParams(options.remove_params);
-                            }
-                            // ensure anchor is set and jumped to on page load or initial (re)load
-                            if (options.anchor || SipaUrl.getAnchor()) {
-                                const current_anchor = options.anchor || SipaUrl.getAnchor();
-                                SipaUrl.setAnchor(current_anchor, true);
+                            SipaUrl._suppress_shared_param_sync = true;
+                            try {
+                                if (options.stack_page) {
+                                    self.stackHistoryState({page_id: new_page_id, layout_id: layout_id, options: options});
+                                }
+                                if (!should_keep_params) {
+                                    const params_to_remove = options.stack_page
+                                        ? Object.keys(SipaUrl.getParams()).filter((k) => k !== 'page')
+                                        : Object.keys(SipaUrl.getParams());
+                                    if (params_to_remove.length > 0) {
+                                        SipaUrl.removeParams(params_to_remove);
+                                    }
+                                }
+                                if (!options.anchor && !should_keep_anchor) {
+                                    SipaUrl.removeAnchor();
+                                }
+                                const shared_params = SipaUrl._getSharedParamsForPage(share_config, new_page_id);
+                                if (!from_popstate && Object.keys(shared_params).length > 0) {
+                                    SipaUrl.setParams(shared_params);
+                                }
+                                if (options.params) {
+                                    SipaUrl.setParams(options.params);
+                                }
+                                if (from_popstate) {
+                                    const removed_shared = SipaUrl._getRemovedSharedParamsForPage(share_config, new_page_id, SipaUrl.getParams());
+                                    if (removed_shared.length > 0) {
+                                        SipaUrl.removeParams(removed_shared);
+                                    }
+                                    if (Object.keys(shared_params).length > 0) {
+                                        SipaUrl.setParams(shared_params);
+                                    }
+                                }
+                                if (options.remove_params) {
+                                    SipaUrl.removeParams(options.remove_params);
+                                }
+                                // ensure anchor is set and jumped to on page load or initial (re)load
+                                if (options.anchor || (should_keep_anchor && SipaUrl.getAnchor())) {
+                                    const current_anchor = options.anchor || SipaUrl.getAnchor();
+                                    SipaUrl.setAnchor(current_anchor, true);
+                                }
+                            } finally {
+                                SipaUrl._suppress_shared_param_sync = false;
                             }
                             self.callMethodOfPage(new_page_id, 'onInit', [{last_page_id: last_page_id}]);
                             if (options.fade_effect) {
@@ -527,9 +571,13 @@ class SipaPage {
         window.onpopstate = (e) => {
             if (e.state && e.state.page_id) {
                 const page_id = e.state.page_id;
-                let options = e.state.options;
-                // as we go back in history, we do not stack the previous page when loading it
-                options.stack_page = false;
+                // as we go back/forward in history, do not stack again and keep the restored URL params/anchor
+                const options = Object.assign({}, e.state.options, {
+                    stack_page: false,
+                    keep_params: true,
+                    keep_anchor: true,
+                    _from_popstate: true,
+                });
                 if (page_id) {
                     self.load(page_id, options);
                 }
@@ -565,7 +613,7 @@ class SipaPage {
         if (serializable_state.options && typeof serializable_state.options === 'object') {
             const clean_options = {};
             Object.keys(serializable_state.options).forEach((key) => {
-                if (typeof serializable_state.options[key] !== 'function') {
+                if (key !== '_from_popstate' && typeof serializable_state.options[key] !== 'function') {
                     clean_options[key] = serializable_state.options[key];
                 }
             });
@@ -630,6 +678,9 @@ class SipaPage {
     static reset() {
         $("body").removeAttr('data-page-id');
         $("body").removeAttr('data-layout-id');
+        if (typeof SipaUrl !== 'undefined' && typeof SipaUrl._clearSharedParamsStore === 'function') {
+            SipaUrl._clearSharedParamsStore();
+        }
     }
 }
 
@@ -652,6 +703,8 @@ SipaPage.config = null;
  * @param {string} default_layout
  * @param {Object} default_layouts
  * @param {boolean} keep_anchor
+ * @property {boolean} [keep_params=true] Keep URL query parameters across page loads
+ * @property {Object<string, ('global'|'*'|Array<string>)>} [share_params={}] Share specific query parameters globally (`'global'` / `'*'`) or across selected pages (supports `*` wildcards such as `'reports/*'`), persisted per tab in `sessionStorage`
  *
  *
  * @typedef {'layout'|'page'} SipaPage.PageType

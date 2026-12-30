@@ -447,6 +447,7 @@ class SipaUrl {
         SipaHelper.validateParams([{param_value: params, param_name: 'params', expected_type: 'Object'}]);
         const new_url = self.setParamsOfUrl(self.getUrl(), params);
         self.setUrl(new_url);
+        self._syncActiveNavigatorSharedParams();
         return self;
     }
 
@@ -489,6 +490,7 @@ class SipaUrl {
         SipaHelper.validateParams([{param_value: param_keys, param_name: 'param_keys', expected_type: 'Array'}]);
         const new_url = self.removeParamsOfUrl(self.getUrl(), param_keys);
         self.setUrl(new_url);
+        self._syncActiveNavigatorSharedParams();
         return self;
     }
 
@@ -528,6 +530,7 @@ class SipaUrl {
         const self = SipaUrl;
         const new_url = self.removeParamsOfUrl(self.getUrl(), Object.keys(self.getParams()));
         self.setUrl(new_url);
+        self._syncActiveNavigatorSharedParams();
         return self;
     }
 
@@ -938,7 +941,305 @@ class SipaUrl {
             return url;
         }
     }
+
+    //-------------------------------------------------------------------------------------------------
+    // Shared params store (`share_params` for SipaPage and SipaIonicPage)
+    //-------------------------------------------------------------------------------------------------
+
+    /**
+     * Read the shared params store from `sessionStorage` with in-memory fallback.
+     * @returns {Object<string, string>}
+     * @private
+     */
+    static _readSharedParamsStore() {
+        const self = SipaUrl;
+        try {
+            if (typeof window !== 'undefined' && window.sessionStorage) {
+                const raw = window.sessionStorage.getItem(self._SHARED_PARAMS_STORAGE_KEY);
+                if (!raw) {
+                    self._shared_params_memory = {};
+                    return {};
+                }
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    self._shared_params_memory = Object.assign({}, parsed);
+                    return Object.assign({}, parsed);
+                }
+            }
+        } catch (e) {
+            // Fall back to in-memory store if sessionStorage is unavailable or malformed
+        }
+        return Object.assign({}, self._shared_params_memory);
+    }
+
+    /**
+     * Write the shared params store to `sessionStorage` and mirror it in memory.
+     * @param {Object<string, string>} store
+     * @private
+     */
+    static _writeSharedParamsStore(store) {
+        const self = SipaUrl;
+        const copy = Object.assign({}, store);
+        self._shared_params_memory = copy;
+        try {
+            if (typeof window !== 'undefined' && window.sessionStorage) {
+                window.sessionStorage.setItem(self._SHARED_PARAMS_STORAGE_KEY, JSON.stringify(copy));
+            }
+        } catch (e) {
+            // Ignore storage quota/privacy errors and retain in-memory copy
+        }
+    }
+
+    /**
+     * Clear the shared params store in memory and `sessionStorage`.
+     * @private
+     */
+    static _clearSharedParamsStore() {
+        const self = SipaUrl;
+        self._shared_params_memory = {};
+        try {
+            if (typeof window !== 'undefined' && window.sessionStorage) {
+                window.sessionStorage.removeItem(self._SHARED_PARAMS_STORAGE_KEY);
+            }
+        } catch (e) {
+            // Ignore storage errors
+        }
+    }
+
+    /**
+     * Normalize a page id for `share_params` matching.
+     * @param {string} page_id
+     * @returns {string}
+     * @private
+     */
+    static _normalizePageIdForShare(page_id) {
+        return String(page_id || '').trim().replace(/^\/+|\/+$/g, '');
+    }
+
+    /**
+     * Check whether a `share_params` rule matches the given page id.
+     * Supports `'global'`, `'*'`, exact page ids, and `*` wildcards (e.g. `'reports/*'`).
+     * @param {'global'|'*'|Array<string>} rule
+     * @param {string} page_id
+     * @returns {boolean}
+     * @private
+     */
+    static _matchesShareRule(rule, page_id) {
+        const self = SipaUrl;
+        if (rule === 'global' || rule === '*') {
+            return true;
+        }
+        if (!Array.isArray(rule)) {
+            return false;
+        }
+        const norm_page = self._normalizePageIdForShare(page_id);
+        for (const entry of rule) {
+            const norm_pattern = self._normalizePageIdForShare(entry);
+            if (!norm_pattern) {
+                continue;
+            }
+            if (norm_pattern === 'global' || norm_pattern === '*') {
+                return true;
+            }
+            if (norm_pattern === norm_page) {
+                return true;
+            }
+            if (norm_pattern.includes('*')) {
+                const regex_src = '^' + norm_pattern
+                    .split('*')
+                    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+                    .join('.*') + '$';
+                if (new RegExp(regex_src).test(norm_page)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Sync shared params matching `page_id` from a URL parameter map into the store.
+     * Non-matching group params remain untouched in storage.
+     * @param {Object} share_config
+     * @param {string} page_id
+     * @param {Object} url_params
+     * @private
+     */
+    static _syncSharedParamsFromPage(share_config, page_id, url_params) {
+        const self = SipaUrl;
+        if (!share_config || typeof share_config !== 'object' || !page_id) {
+            return;
+        }
+        const store = self._readSharedParamsStore();
+        let changed = false;
+        const params = url_params && typeof url_params === 'object' ? url_params : {};
+        for (const [param_key, rule] of Object.entries(share_config)) {
+            if (self._SHARED_PARAMS_PROTECTED_KEYS.includes(param_key)) {
+                continue;
+            }
+            if (!self._matchesShareRule(rule, page_id)) {
+                continue;
+            }
+            if (Object.prototype.hasOwnProperty.call(params, param_key) && params[param_key] !== undefined && params[param_key] !== null) {
+                const next_val = String(params[param_key]);
+                if (store[param_key] !== next_val) {
+                    store[param_key] = next_val;
+                    changed = true;
+                }
+            } else if (Object.prototype.hasOwnProperty.call(store, param_key)) {
+                delete store[param_key];
+                changed = true;
+            }
+        }
+        if (changed) {
+            self._writeSharedParamsStore(store);
+        }
+    }
+
+    /**
+     * Apply explicit `params` and `remove_params` from a `load()` call into the shared store
+     * for keys whose rule matches `target_page_id`.
+     * @param {Object} share_config
+     * @param {string} target_page_id
+     * @param {Object} explicit_params
+     * @param {Array<string>} remove_params
+     * @private
+     */
+    static _applyExplicitParamsToSharedStore(share_config, target_page_id, explicit_params, remove_params) {
+        const self = SipaUrl;
+        if (!share_config || typeof share_config !== 'object' || !target_page_id) {
+            return;
+        }
+        const store = self._readSharedParamsStore();
+        let changed = false;
+        if (explicit_params && typeof explicit_params === 'object') {
+            for (const [param_key, val] of Object.entries(explicit_params)) {
+                if (self._SHARED_PARAMS_PROTECTED_KEYS.includes(param_key)) {
+                    continue;
+                }
+                if (!Object.prototype.hasOwnProperty.call(share_config, param_key)) {
+                    continue;
+                }
+                if (!self._matchesShareRule(share_config[param_key], target_page_id)) {
+                    continue;
+                }
+                if (val === undefined || val === null) {
+                    if (Object.prototype.hasOwnProperty.call(store, param_key)) {
+                        delete store[param_key];
+                        changed = true;
+                    }
+                } else {
+                    const next_val = String(val);
+                    if (store[param_key] !== next_val) {
+                        store[param_key] = next_val;
+                        changed = true;
+                    }
+                }
+            }
+        }
+        if (Array.isArray(remove_params)) {
+            for (const param_key of remove_params) {
+                if (self._SHARED_PARAMS_PROTECTED_KEYS.includes(param_key)) {
+                    continue;
+                }
+                if (!Object.prototype.hasOwnProperty.call(share_config, param_key)) {
+                    continue;
+                }
+                if (!self._matchesShareRule(share_config[param_key], target_page_id)) {
+                    continue;
+                }
+                if (Object.prototype.hasOwnProperty.call(store, param_key)) {
+                    delete store[param_key];
+                    changed = true;
+                }
+            }
+        }
+        if (changed) {
+            self._writeSharedParamsStore(store);
+        }
+    }
+
+    /**
+     * Get shared params from the store that apply to the given page id.
+     * @param {Object} share_config
+     * @param {string} page_id
+     * @returns {Object<string, string>}
+     * @private
+     */
+    static _getSharedParamsForPage(share_config, page_id) {
+        const self = SipaUrl;
+        const result = {};
+        if (!share_config || typeof share_config !== 'object' || !page_id) {
+            return result;
+        }
+        const store = self._readSharedParamsStore();
+        for (const [param_key, rule] of Object.entries(share_config)) {
+            if (self._SHARED_PARAMS_PROTECTED_KEYS.includes(param_key)) {
+                continue;
+            }
+            if (!self._matchesShareRule(rule, page_id)) {
+                continue;
+            }
+            if (Object.prototype.hasOwnProperty.call(store, param_key)) {
+                result[param_key] = store[param_key];
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Return keys present in `existing_params` that are configured as shared for `page_id`
+     * but are no longer present in the shared store (i.e. deleted on another page).
+     * @param {Object} share_config
+     * @param {string} page_id
+     * @param {Object} existing_params
+     * @returns {Array<string>}
+     * @private
+     */
+    static _getRemovedSharedParamsForPage(share_config, page_id, existing_params) {
+        const self = SipaUrl;
+        const removed = [];
+        if (!share_config || typeof share_config !== 'object' || !page_id || !existing_params || typeof existing_params !== 'object') {
+            return removed;
+        }
+        const store = self._readSharedParamsStore();
+        for (const [param_key, rule] of Object.entries(share_config)) {
+            if (self._SHARED_PARAMS_PROTECTED_KEYS.includes(param_key)) {
+                continue;
+            }
+            if (!self._matchesShareRule(rule, page_id)) {
+                continue;
+            }
+            if (Object.prototype.hasOwnProperty.call(existing_params, param_key) && !Object.prototype.hasOwnProperty.call(store, param_key)) {
+                removed.push(param_key);
+            }
+        }
+        return removed;
+    }
+
+    /**
+     * Synchronize the active navigator's current page URL params into the shared store.
+     * @private
+     */
+    static _syncActiveNavigatorSharedParams() {
+        const self = SipaUrl;
+        if (self._suppress_shared_param_sync) {
+            return;
+        }
+        const nav = typeof SipaBasicView !== 'undefined' ? SipaBasicView._active_navigator : null;
+        if (nav && nav.config && nav.config.share_params && typeof nav.currentPageId === 'function') {
+            const current_page = nav.currentPageId();
+            if (current_page) {
+                self._syncSharedParamsFromPage(nav.config.share_params, current_page, self.getParams());
+            }
+        }
+    }
 }
+
+SipaUrl._SHARED_PARAMS_STORAGE_KEY = '__sipa_shared_params__';
+SipaUrl._SHARED_PARAMS_PROTECTED_KEYS = ['page', 'page_tab'];
+SipaUrl._shared_params_memory = {};
+SipaUrl._suppress_shared_param_sync = false;
 
 SipaUrl.SUPPORTED_PROTOCOLS = [
     "http",

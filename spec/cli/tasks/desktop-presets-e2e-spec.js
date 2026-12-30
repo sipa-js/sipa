@@ -132,9 +132,15 @@ async function verifyDesktopPresetInBrowser(browser, dir, { preset, label, expec
             expect(versionInfo.displayed).toBe(versionInfo.expected);
             expect(versionInfo.url).toContain('tab=info');
 
-            // Navigate back to home
+            // Navigate back to home — tab=info must not leak from Settings to Home
             await page.locator('[data-nav-page="home"]').click();
             await page.locator('example-counter').waitFor({ state: 'visible', timeout: 10000 });
+            expect(page.url()).not.toContain('tab=info');
+
+            // Browser Back restores Settings with its own tab=info parameter intact
+            await page.goBack();
+            await page.locator('[data-tab-panel="info"]').waitFor({ state: 'visible', timeout: 10000 });
+            expect(page.url()).toContain('tab=info');
 
             tracked.assertNoErrors(`${label} (after interactions)`);
         } finally {

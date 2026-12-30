@@ -323,8 +323,10 @@ Custom type definitions for excellent IDE auto complete support
 
 **Properties**
 
-| Name | Type |
-| --- | --- |
-| prefix | <code>string</code> | 
-| file_ext | <code>string</code> | 
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| prefix | <code>string</code> |  |  |
+| file_ext | <code>string</code> |  |  |
+| [keep_params] | <code>boolean</code> | <code>true</code> | Keep URL query parameters across page loads |
+| [share_params] | <code>Object.&lt;string, (&#x27;global&#x27;\|&#x27;\*&#x27;\|Array.&lt;string&gt;)&gt;</code> | <code>{}</code> | Share specific query parameters globally (`'global'` / `'*'`) or across selected pages (supports `*` wildcards such as `'reports/*'`), persisted per tab in `sessionStorage` |
 
