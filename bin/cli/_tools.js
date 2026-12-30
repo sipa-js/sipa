@@ -477,16 +477,16 @@ class SipaCliTools {
      * @return {Array<String>}
      */
     static resolveFiles(files, dir_prefix = SipaCliTools.projectBaseAppPath() + '/') {
+        const normalized_prefix = dir_prefix.endsWith('/') ? dir_prefix : dir_prefix + '/';
         let resolved_files = [];
         files.forEach((path_pattern) => {
-            const dir_prefix = SipaCliTools.projectBaseAppPath() + '/';
             let full_pattern = path_pattern;
-            if (!full_pattern.startsWith(dir_prefix)) {
-                full_pattern = dir_prefix + path_pattern;
+            if (!full_pattern.startsWith(normalized_prefix)) {
+                full_pattern = normalized_prefix + path_pattern;
             }
             let matched_files = glob.sync(full_pattern, {});
             matched_files.forEach((matched_file) => {
-                let final_path = matched_file.slice(dir_prefix.length);
+                let final_path = matched_file.slice(normalized_prefix.length);
                 if (!resolved_files.includes(final_path)) {
                     resolved_files.push(final_path);
                 }

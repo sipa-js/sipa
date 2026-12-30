@@ -29,6 +29,8 @@ class SipaCliHelp {
             i: './_indexer',
             build: './_build',
             b: './_build',
+            delete: './_delete',
+            d: './_delete',
             server: './_server',
             s: './_server',
         };

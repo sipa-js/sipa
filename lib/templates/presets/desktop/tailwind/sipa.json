@@ -57,6 +57,8 @@
     "after_all": "",
     "before_build": "yarn && yarn test && npm version patch",
     "after_build": "yarn test:dist",
+    "before_delete": "",
+    "after_delete": "",
     "before_generate": "",
     "after_generate": "",
     "before_indexer": "",

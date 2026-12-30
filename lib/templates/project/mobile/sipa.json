@@ -57,6 +57,8 @@
     "after_all": "",
     "before_build": "npm version patch",
     "after_build": "",
+    "before_delete": "",
+    "after_delete": "",
     "before_generate": "",
     "after_generate": "",
     "before_indexer": "",

@@ -26,19 +26,135 @@ class SipaCliIndexManager {
     }
 
     /**
-     * Remove entry inside index.html
+     * Normalize an asset path to an app-relative forward-slash path for `index.html` matching.
      *
-     * @param {string} path to the asset file
+     * @param {string} asset_path
+     * @returns {string}
+     * @private
      */
-    static removeEntry(path) {
+    static _normalizeEntryPath(asset_path) {
+        let normalized = SipaCliTools.normalizePath(String(asset_path || '')).trim();
+        const abs_prefix = SipaCliTools.normalizePath(SipaCliTools.projectBaseAppPath()).replace(/\/+$/, '') + '/';
+        if (normalized.startsWith(abs_prefix)) {
+            normalized = normalized.slice(abs_prefix.length);
+        }
+        normalized = normalized.replace(/^\/+/, '');
+        const rel_prefix = SipaCliTools.normalizePath(SipaCliTools.projectBaseAppDir()).replace(/\/+$/, '') + '/';
+        if (normalized.startsWith(rel_prefix)) {
+            normalized = normalized.slice(rel_prefix.length);
+        }
+        return normalized.replace(/^\/+/, '');
+    }
+
+    /**
+     * Check whether a single line (or inline fragment) matches a `<script>` or stylesheet `<link>` tag for `normalized_path`.
+     *
+     * @param {string} line
+     * @param {string} normalized_path
+     * @returns {boolean}
+     * @private
+     */
+    static _lineIsAssetTag(line, normalized_path) {
+        const esc = SipaCliTools.escapeRegExp(normalized_path);
+        const trimmed = line.trim();
+        const script_re = new RegExp(`^<script\\b[^>]*\\bsrc\\s*=\\s*["']${esc}["'][^>]*>\\s*</script>$`, 'i');
+        if (script_re.test(trimmed)) {
+            return true;
+        }
+        const link_match = trimmed.match(/^<link\b([^>]*?)\s*\/?>$/i);
+        if (link_match) {
+            const attrs = link_match[1];
+            const is_stylesheet = /\brel\s*=\s*["']stylesheet["']/i.test(attrs);
+            const href_re = new RegExp(`\\bhref\\s*=\\s*["']${esc}["']`, 'i');
+            if (is_stylesheet && href_re.test(attrs)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Check if an entry for the given asset path exists in `index.html`.
+     *
+     * @param {string} asset_path
+     * @returns {boolean}
+     */
+    static hasEntry(asset_path) {
         const self = SipaCliIndexManager;
-        const js_entry_regex = new RegExp('[\\n\\r\\c]?\\s*' + self.script_tag_regex.source.replace('src\\=\\"([^"]+)"', 'src\\=\\"' + path.replace(/\//g, '\\/') + '"') + '\\s*$', 'gm');
-        const css_entry_regex = new RegExp('[\\n\\r\\c]?\\s*' + self.style_tag_regex.source.replace('href="([^"]+)"', 'href="' + path.replace(/\//g, '\\/') + '"') + '\\s*$', 'gm');
-        let index_content = SipaCliTools.readProjectIndexFile();
-        [js_entry_regex, css_entry_regex].forEach((entry_regex) => {
-            index_content = index_content.replace(entry_regex, '');
-        });
-        SipaCliTools.writeProjectIndexFile(index_content);
+        const normalized = self._normalizeEntryPath(asset_path);
+        if (!normalized) {
+            return false;
+        }
+        const esc = SipaCliTools.escapeRegExp(normalized);
+        const index_content = SipaCliTools.readProjectIndexFile();
+        const script_re = new RegExp(`<script\\b[^>]*\\bsrc\\s*=\\s*["']${esc}["'][^>]*>\\s*</script>`, 'i');
+        if (script_re.test(index_content)) {
+            return true;
+        }
+        for (const match of index_content.matchAll(/<link\b([^>]*?)\s*\/?>/gi)) {
+            const attrs = match[1];
+            if (/\brel\s*=\s*["']stylesheet["']/i.test(attrs) && new RegExp(`\\bhref\\s*=\\s*["']${esc}["']`, 'i').test(attrs)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Remove entry inside index.html while preserving CRLF/LF line endings and surrounding blank lines.
+     *
+     * @param {string} asset_path to the asset file (app-relative or absolute)
+     * @returns {boolean} true if at least one entry was removed, false otherwise
+     */
+    static removeEntry(asset_path) {
+        const self = SipaCliIndexManager;
+        const normalized = self._normalizeEntryPath(asset_path);
+        if (!normalized) {
+            return false;
+        }
+        const index_content = SipaCliTools.readProjectIndexFile();
+        const parts = index_content.split(/(\r\n|\n|\r)/);
+        const out = [];
+        let changed = false;
+
+        for (let i = 0; i < parts.length; i += 2) {
+            const line = parts[i];
+            const eol = i + 1 < parts.length ? parts[i + 1] : '';
+            if (self._lineIsAssetTag(line, normalized)) {
+                changed = true;
+                if (!eol && out.length > 0 && /^(\r\n|\n|\r)$/.test(out[out.length - 1])) {
+                    out.pop();
+                }
+                continue;
+            }
+            const esc = SipaCliTools.escapeRegExp(normalized);
+            let updated_line = line.replace(
+                new RegExp(`<script\\b[^>]*\\bsrc\\s*=\\s*["']${esc}["'][^>]*>\\s*</script>`, 'gi'),
+                () => {
+                    changed = true;
+                    return '';
+                }
+            );
+            updated_line = updated_line.replace(
+                /<link\b([^>]*?)\s*\/?>/gi,
+                (full, attrs) => {
+                    if (/\brel\s*=\s*["']stylesheet["']/i.test(attrs) && new RegExp(`\\bhref\\s*=\\s*["']${esc}["']`, 'i').test(attrs)) {
+                        changed = true;
+                        return '';
+                    }
+                    return full;
+                }
+            );
+            out.push(updated_line);
+            if (eol) {
+                out.push(eol);
+            }
+        }
+
+        if (changed) {
+            SipaCliTools.writeProjectIndexFile(out.join(''));
+        }
+        return changed;
     }
 
     /**
@@ -247,7 +363,7 @@ class SipaCliIndexManager {
                 relative_prefix = 'assets/lib';
                 break;
             case 'component':
-                relative_prefix = 'assets/component';
+                relative_prefix = 'assets/components';
                 break;
             case 'element':
                 relative_prefix = 'assets/elements';

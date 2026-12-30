@@ -10,6 +10,7 @@ const taskDefinitions = [
     {name: 'command', type: String, multiple: true, defaultOption: true}, // fall back command
     {name: 'about', alias: 'a', type: Boolean},
     {name: 'build', alias: 'b', type: Boolean},
+    {name: 'delete', alias: 'd', type: Boolean},
     {name: 'generate', alias: 'g', type: Boolean},
     {name: 'help', alias: 'h', type: Boolean},
     {name: 'indexer', alias: 'i', type: Boolean},
@@ -26,6 +27,8 @@ const taskMap = {
     a: { module: './tasks/_about', showLogo: true, hooks: null },
     build: { module: './tasks/_build', showLogo: true, hooks: { before: 'before_build', after: 'after_build' } },
     b: { module: './tasks/_build', showLogo: true, hooks: { before: 'before_build', after: 'after_build' } },
+    delete: { module: './tasks/_delete', showLogo: true, hooks: null },
+    d: { module: './tasks/_delete', showLogo: true, hooks: null },
     generate: { module: './tasks/_generate', showLogo: true, hooks: { before: 'before_generate', after: 'after_generate' } },
     g: { module: './tasks/_generate', showLogo: true, hooks: { before: 'before_generate', after: 'after_generate' } },
     indexer: { module: './tasks/_indexer', showLogo: true, hooks: { before: 'before_indexer', after: 'after_indexer' } },
@@ -48,13 +51,25 @@ function logo() {
     console.log(SipaCliTools.logo());
 }
 
-const commandName = tasks.command ? tasks.command[0] : null;
-const explicitTask = ['about','build','generate','indexer','license','new','server','version'].find(name => tasks[name] === true);
-const resolvedCommand = commandName || explicitTask;
+const explicitTasks = ['about','build','delete','generate','indexer','license','new','server','version'];
+const explicitTask = explicitTasks.find(name => tasks[name] === true);
+const rawArgv = process.argv.slice(2);
+const firstRawArg = rawArgv[0];
+const commandName = (tasks.command && firstRawArg && !firstRawArg.startsWith('-')) ? tasks.command[0] : null;
+const resolvedCommand = explicitTask && !commandName ? explicitTask : (commandName || explicitTask);
 const taskConfig = resolvedCommand ? taskMap[resolvedCommand] : null;
 
 if (taskConfig) {
-    const commandArgv = process.argv.slice(process.argv.indexOf(resolvedCommand) + 1);
+    let taskTokenIdx = -1;
+    if (explicitTask && !commandName) {
+        const def = taskDefinitions.find((d) => d.name === explicitTask);
+        const flagLong = `--${explicitTask}`;
+        const flagShort = def && def.alias ? `-${def.alias}` : null;
+        taskTokenIdx = rawArgv.findIndex((tok) => tok === flagLong || (flagShort && tok === flagShort));
+    } else {
+        taskTokenIdx = rawArgv.indexOf(resolvedCommand);
+    }
+    const commandArgv = taskTokenIdx >= 0 ? rawArgv.slice(taskTokenIdx + 1) : [];
     const wantsJson = commandArgv.includes('--json');
     if (taskConfig.showLogo && !wantsJson) logo();
     if (taskConfig.hooks && taskConfig.hooks.before) SipaCliTools.executeHook(taskConfig.hooks.before);
