@@ -1,0 +1,17 @@
+<ion-app>
+    <ion-menu content-id="ionic-test-content" menu-id="test-menu" type="overlay">
+        <ion-header>
+            <ion-toolbar>
+                <ion-title>Test Menu</ion-title>
+            </ion-toolbar>
+        </ion-header>
+        <ion-content>
+            <ion-list>
+                <ion-item button onclick="SipaIonicPage.load('ionic-settings')">Settings</ion-item>
+            </ion-list>
+        </ion-content>
+    </ion-menu>
+    <div class="ion-page" id="ionic-test-content">
+        <ion-nav id="navigator" swipe-gesture="true"></ion-nav>
+    </div>
+</ion-app>
