@@ -1,7 +1,7 @@
 {
   "name": "sipa",
-  "version": "0.9.55",
-  "date": "2026-12-30T18:06:55.736Z",
+  "version": "0.9.56",
+  "date": "2026-12-30T18:53:58.884Z",
   "description": "Particularly simple old school single page lightweight web framework for clever javascript developers.",
   "author": {
     "name": "Matthäus J. N. Beyrle",

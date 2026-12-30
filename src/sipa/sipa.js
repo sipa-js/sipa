@@ -37,7 +37,7 @@ class Sipa {
  * @type {string}
  * @private
  */
-Sipa._version = "0.9.55";
+Sipa._version = "0.9.56";
 
 // Alias
 var Simpartic = Sipa;
