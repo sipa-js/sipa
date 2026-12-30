@@ -1,4 +1,9 @@
-![SIPA Particularly simple web framework](doc/_assets/_raw/logo_doc.svg)<br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="doc/_assets/img/sipa-logo-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="doc/_assets/img/sipa-logo-light.svg">
+  <img alt="SIPA Web Framework" src="doc/_assets/img/sipa-logo-light.svg" width="260">
+</picture>
+<br>
 [![npm package](https://img.shields.io/npm/v/sipa?color=gray&style=plastic&logo=npm&logoColor=white&labelColor=red)](https://www.npmjs.com/package/sipa)
 ![downloads](https://img.shields.io/npm/dt/sipa?color=blue&style=plastic&label=Downloads&labelColor=beige)
 [![License: LGPLv3](https://img.shields.io/badge/License-LGPLv3-gold.svg?style=plastic&labelColor=beige)](LICENSE)
