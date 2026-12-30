@@ -1,0 +1,22 @@
+*[data-layout-id='default'] {
+  .pico-navbar {
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    margin-bottom: 1.5rem;
+  }
+
+  .pico-brand {
+    color: var(--pico-contrast);
+  }
+
+  nav a.is-active {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+
+  #theme-toggle {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.875rem;
+    margin-bottom: 0;
+  }
+}

@@ -1,0 +1,8 @@
+/*
+  Global style asset file (Tailwind CSS v4 preset).
+  Put custom SCSS rules here if needed; Tailwind utilities live in tailwind.input.css.
+*/
+
+slot {
+  display: contents;
+}

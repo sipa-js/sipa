@@ -1,0 +1,25 @@
+<nav class="navbar navbar-expand-md bg-body-tertiary border-bottom sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#" onclick="event.preventDefault(); SipaPage.load('home');">
+            <span class="rounded-circle bg-success d-inline-block" style="width: 10px; height: 10px;"></span>
+            <span>{{project_name|upper_word_case}}</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sipaNavbar" aria-controls="sipaNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="sipaNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-md-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-nav-page="home" onclick="event.preventDefault(); SipaPage.load('home');">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-nav-page="settings" onclick="event.preventDefault(); SipaPage.load('settings');">Settings</a>
+                </li>
+            </ul>
+            <button id="theme-toggle" type="button" class="btn btn-outline-secondary btn-sm" onclick="DefaultLayout.toggleTheme()">
+                <span data-theme-label>Light Mode</span>
+            </button>
+        </div>
+    </div>
+</nav>
+<main id="page-container" class="container py-4"></main>

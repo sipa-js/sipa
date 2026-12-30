@@ -1,0 +1,18 @@
+*[data-page-id='settings'] {
+  .pico-tabs {
+    max-width: 320px;
+    margin-bottom: 1.25rem;
+
+    button:not(.is-active) {
+      background: transparent;
+      color: var(--pico-muted-color);
+      border-color: var(--pico-muted-border-color);
+    }
+
+    button.is-active {
+      background: var(--pico-primary-background);
+      color: var(--pico-primary-inverse);
+      border-color: var(--pico-primary-border);
+    }
+  }
+}

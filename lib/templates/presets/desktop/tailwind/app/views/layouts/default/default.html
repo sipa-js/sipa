@@ -1,0 +1,16 @@
+<header class="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-3">
+        <a href="#" onclick="event.preventDefault(); SipaPage.load('home');" class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 no-underline dark:text-zinc-100">
+            <span class="h-2.5 w-2.5 rounded-full bg-lime-600 dark:bg-lime-500"></span>
+            <span>{{project_name|upper_word_case}}</span>
+        </a>
+        <nav class="flex items-center gap-1" aria-label="Main navigation">
+            <a href="#" data-nav-page="home" onclick="event.preventDefault(); SipaPage.load('home');" class="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800">Home</a>
+            <a href="#" data-nav-page="settings" onclick="event.preventDefault(); SipaPage.load('settings');" class="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800">Settings</a>
+        </nav>
+        <button id="theme-toggle" type="button" onclick="DefaultLayout.toggleTheme()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
+            <span data-theme-label>Light Mode</span>
+        </button>
+    </div>
+</header>
+<main id="page-container" class="mx-auto max-w-5xl px-5 py-8"></main>

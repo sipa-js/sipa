@@ -1,0 +1,21 @@
+<header class="container pico-navbar">
+    <nav aria-label="Main navigation">
+        <ul>
+            <li>
+                <a href="#" onclick="event.preventDefault(); SipaPage.load('home');" class="pico-brand">
+                    <strong>{{project_name|upper_word_case}}</strong>
+                </a>
+            </li>
+        </ul>
+        <ul>
+            <li><a href="#" data-nav-page="home" onclick="event.preventDefault(); SipaPage.load('home');">Home</a></li>
+            <li><a href="#" data-nav-page="settings" onclick="event.preventDefault(); SipaPage.load('settings');">Settings</a></li>
+            <li>
+                <button id="theme-toggle" type="button" class="outline secondary" onclick="DefaultLayout.toggleTheme()">
+                    <span data-theme-label>Light Mode</span>
+                </button>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main id="page-container" class="container"></main>

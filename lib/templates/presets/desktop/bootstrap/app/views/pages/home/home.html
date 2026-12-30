@@ -1,0 +1,51 @@
+<section class="mb-4">
+    <span class="badge text-bg-secondary text-uppercase mb-2">Desktop Preset · Bootstrap 5</span>
+    <h1 class="fw-bold">Welcome to {{project_name|upper_word_case}}</h1>
+    <p class="text-body-secondary mb-0">
+        Find this page at <code>app/views/pages/home/home.html</code>. Edit the interactive
+        <code>&lt;example-counter&gt;</code> element at <code>app/assets/elements/example-counter/</code>.
+    </p>
+</section>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <example-counter label="'Click Counter'" count="0"></example-counter>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <div>
+                    <h2 class="h5 card-title">Bootstrap Components Ready</h2>
+                    <p class="card-text text-body-secondary">
+                        Bootstrap 5 CSS and JS bundle (incl. Popper) are vendored offline in <code>assets/lib/bootstrap/</code>.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <button type="button" class="btn btn-success" onclick="SipaPage.load('settings')">
+                        Open Settings
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#demoModal">
+                        Open Modal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="demoModal" tabindex="-1" aria-labelledby="demoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="demoModalLabel">Bootstrap 5 Modal</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Interactive Bootstrap plugins work out of the box alongside Sipa pages and <code>SipaElement</code>.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

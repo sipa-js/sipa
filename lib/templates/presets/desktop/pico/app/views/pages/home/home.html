@@ -1,0 +1,41 @@
+<hgroup>
+    <p><small>DESKTOP PRESET · PICO CSS V2</small></p>
+    <h1>Welcome to {{project_name|upper_word_case}}</h1>
+    <p>
+        Find this page at <code>app/views/pages/home/home.html</code>. Edit the interactive
+        <code>&lt;example-counter&gt;</code> element at <code>app/assets/elements/example-counter/</code>.
+    </p>
+</hgroup>
+
+<div class="grid">
+    <example-counter label="'Click Counter'" count="0"></example-counter>
+
+    <article class="pico-next-card">
+        <header>
+            <h3>Semantic HTML First</h3>
+        </header>
+        <p>
+            Pico CSS v2 styles semantic tags like <code>&lt;article&gt;</code>, <code>&lt;nav&gt;</code>, and native
+            <code>&lt;dialog&gt;</code> with zero clutter and full offline bundling in <code>assets/lib/pico/</code>.
+        </p>
+        <footer role="group">
+            <button type="button" onclick="SipaPage.load('settings')">Open Settings</button>
+            <button type="button" class="outline" onclick="document.getElementById('pico-demo-dialog').showModal()">Open Dialog</button>
+        </footer>
+    </article>
+</div>
+
+<dialog id="pico-demo-dialog">
+    <article>
+        <header>
+            <button aria-label="Close" rel="prev" onclick="document.getElementById('pico-demo-dialog').close()"></button>
+            <p><strong>Native HTML &lt;dialog&gt;</strong></p>
+        </header>
+        <p>
+            Styled automatically by Pico CSS v2 without extra JavaScript plugins.
+        </p>
+        <footer>
+            <button type="button" class="secondary" onclick="document.getElementById('pico-demo-dialog').close()">Close</button>
+        </footer>
+    </article>
+</dialog>

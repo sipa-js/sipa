@@ -1,0 +1,46 @@
+<hgroup>
+    <p><small>PREFERENCES &amp; TABS</small></p>
+    <h1>Settings</h1>
+    <p>Active tab state is synchronized with the URL query parameter <code>?tab=...</code>.</p>
+</hgroup>
+
+<div role="group" class="pico-tabs" aria-label="Settings tabs">
+    <button type="button" role="tab" class="is-active" data-tab-btn="general" onclick="SettingsPage.selectTab('general')">
+        General
+    </button>
+    <button type="button" role="tab" class="outline secondary" data-tab-btn="info" onclick="SettingsPage.selectTab('info')">
+        Info
+    </button>
+</div>
+
+<article data-tab-panel="general">
+    <header><h3>Appearance</h3></header>
+    <p>Toggle between dark and light theme via Pico's native <code>data-theme</code> attribute.</p>
+    <label>
+        <input id="settings-theme-toggle" type="checkbox" role="switch" onchange="DefaultLayout.applyTheme(this.checked ? 'dark' : 'light')">
+        Enable Dark Mode
+    </label>
+</article>
+
+<article data-tab-panel="info" hidden>
+    <header><h3>Application Info</h3></header>
+    <table>
+        <tbody>
+            <tr>
+                <th scope="row">Sipa Version</th>
+                <td><code id="settings-sipa-version">-</code></td>
+            </tr>
+            <tr>
+                <th scope="row">Preset</th>
+                <td><code>pico</code></td>
+            </tr>
+            <tr>
+                <th scope="row">Template File</th>
+                <td><code>app/views/pages/settings/settings.html</code></td>
+            </tr>
+        </tbody>
+    </table>
+    <footer>
+        <button type="button" class="outline" onclick="SipaPage.load('home')">Back to Home</button>
+    </footer>
+</article>

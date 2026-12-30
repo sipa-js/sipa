@@ -1,0 +1,26 @@
+example-counter {
+  display: block;
+
+  .pico-counter {
+    text-align: center;
+    margin-bottom: 0;
+
+    header h3 {
+      margin-bottom: 0;
+    }
+
+    .pico-counter__value {
+      padding: 0.75rem 0;
+
+      strong {
+        display: inline-block;
+        font-size: 2.25rem;
+        line-height: 1.1;
+      }
+    }
+
+    footer {
+      margin-bottom: 0;
+    }
+  }
+}
