@@ -58,6 +58,7 @@
     "sipajs"
   ],
   "dependencies": {
+    "@ionic/core": "^8",
     "chalk": "^4.1.0",
     "command-line-args": "^5.1.1",
     "command-line-usage": "^6.1.1",
@@ -66,6 +67,7 @@
     "fire-once": "^0.0.6",
     "fs-extra": "^10.0.0",
     "glob": "^7.1.6",
+    "ionicons": "^8.1.1",
     "jsdoc": "^3.6.6",
     "jsdoc-to-markdown": "^6.0.1",
     "lucky-case": "^1.1.8",

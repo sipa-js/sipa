@@ -104,9 +104,19 @@ class SipaCliBuild {
         const self = SipaCliBuild;
         const config = SipaCliTools.readProjectSipaConfig();
         const index_js_files = SipaCliIndexManager.getJsEntries();
+        const index_html_content = SipaCliTools.readProjectIndexFile();
+        const module_script_files = new Set(
+            [...index_html_content.matchAll(/<script\b([^>]*)>/gi)]
+                .filter((match) => /\btype\s*=\s*["']module["']/i.test(match[1]))
+                .map((match) => {
+                    const src_match = match[1].match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+                    return src_match ? src_match[1] : null;
+                })
+                .filter(Boolean)
+        );
         const ignored_build_files = self.ignoredFiles();
         const final_js_files = index_js_files.filter((file) => {
-            return !ignored_build_files.includes(file);
+            return !ignored_build_files.includes(file) && !module_script_files.has(file);
         });
         let final_js_file_content = "";
         SipaCliTools.printLine(`→ merge javascript files to minify ...`);

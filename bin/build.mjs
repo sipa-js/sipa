@@ -2,6 +2,7 @@
  * Release build script for the Sipa web framework itself (ESM version)
  */
 import fs from 'fs';
+import path from 'path';
 import LuckyCase from 'lucky-case';
 import chalk from 'chalk';
 import File from 'ruby-nice/file';
@@ -12,7 +13,8 @@ import 'ruby-nice/object';
 import SipaCliTools from './cli/_tools.js';
 
 const sipa_build_destination_dir = './lib/templates/project/desktop/app/assets/lib/sipa/';
-const sipa_onsen_build_destination_dir = './lib/templates/project/mobile/app/assets/lib/sipa/';
+const sipa_mobile_build_destination_dir = './lib/templates/project/mobile/app/assets/lib/sipa/';
+const should_bump = !process.argv.includes('--no-bump');
 
 const build_exclusion_markers = [
     /\/\/<!-- MODULE -->\/\/(.*?)\/\/<!-- \/MODULE -->\/\//gs,
@@ -50,15 +52,18 @@ const builds = {
             './src/sipa/tools/sipa-helper.js',
             './src/sipa/tools/sipa-hooks.js',
             './src/sipa/tools/sipa-onsen-hooks.js',
+            './src/sipa/tools/sipa-ionic-hooks.js',
             './src/sipa/tools/sipa-page.js',
             './src/sipa/tools/sipa-test.js',
             './src/sipa/tools/sipa-onsen-page.js',
+            './src/sipa/tools/sipa-ionic-page.js',
             './src/sipa/tools/sipa-url.js',
             './src/sipa/sipa.js',
             './src/sipa/sipa-onsen.js',
+            './src/sipa/sipa-ionic.js',
         ]},
-    onsenui_build: {
-        destination_file: sipa_onsen_build_destination_dir + 'sipa.js',
+    mobile_build: {
+        destination_file: sipa_mobile_build_destination_dir + 'sipa.js',
         source_files: [
             './src/sipa/core/sipa-basic-view.js',
             './src/sipa/core/sipa-events.js',
@@ -71,14 +76,23 @@ const builds = {
             './src/sipa/tools/sipa-helper.js',
             './src/sipa/tools/sipa-hooks.js',
             './src/sipa/tools/sipa-onsen-hooks.js',
+            './src/sipa/tools/sipa-ionic-hooks.js',
             './src/sipa/tools/sipa-page.js',
             './src/sipa/tools/sipa-test.js',
             './src/sipa/tools/sipa-onsen-page.js',
+            './src/sipa/tools/sipa-ionic-page.js',
             './src/sipa/tools/sipa-url.js',
             './src/sipa/sipa.js',
             './src/sipa/sipa-onsen.js',
+            './src/sipa/sipa-ionic.js',
         ]}
 };
+
+const copy_static_dirs = [
+    // 'mobile' project (Ionic Core & Ionicons)
+    ['./node_modules/@ionic/core/dist/ionic', File.expandPath(sipa_mobile_build_destination_dir + '/../ionic/')],
+    ['./node_modules/ionicons/dist/ionicons', File.expandPath(sipa_mobile_build_destination_dir + '/../ionicons/')],
+];
 
 const copy_static_files = [
     // 'desktop' project (default)
@@ -103,27 +117,32 @@ const copy_static_files = [
     ['./node_modules/morphdom/dist/morphdom-umd.js', File.expandPath(sipa_build_destination_dir + '/../morphdom/') + '/morphdom.js'],
     ['./node_modules/morphdom/LICENSE', File.expandPath(sipa_build_destination_dir + '/../morphdom/') + '/LICENSE'],
 
-    // 'mobile' project (onsenui)
-    ['./node_modules/ruby-nice/dist/ruby-nice.js', File.expandPath(sipa_onsen_build_destination_dir + '/../ruby-nice/') + '/ruby-nice.js'],
-    ['./node_modules/ruby-nice/LICENSE', File.expandPath(sipa_onsen_build_destination_dir + '/../ruby-nice/') + '/LICENSE'],
+    // 'mobile' project (Ionic)
+    ['./node_modules/@ionic/core/css/ionic.bundle.css', File.expandPath(sipa_mobile_build_destination_dir + '/../ionic/css/') + '/ionic.bundle.css'],
+    ['./node_modules/@ionic/core/css/palettes/dark.class.css', File.expandPath(sipa_mobile_build_destination_dir + '/../ionic/css/palettes/') + '/dark.class.css'],
+    ['./node_modules/@ionic/core/LICENSE', File.expandPath(sipa_mobile_build_destination_dir + '/../ionic/') + '/LICENSE'],
+    ['./node_modules/ionicons/LICENSE', File.expandPath(sipa_mobile_build_destination_dir + '/../ionicons/') + '/LICENSE'],
 
-    ['./node_modules/typifier/dist/typifier.js', File.expandPath(sipa_onsen_build_destination_dir + '/../typifier/') + '/typifier.js'],
-    ['./node_modules/typifier/LICENSE', File.expandPath(sipa_onsen_build_destination_dir + '/../typifier/') + '/LICENSE'],
+    ['./node_modules/ruby-nice/dist/ruby-nice.js', File.expandPath(sipa_mobile_build_destination_dir + '/../ruby-nice/') + '/ruby-nice.js'],
+    ['./node_modules/ruby-nice/LICENSE', File.expandPath(sipa_mobile_build_destination_dir + '/../ruby-nice/') + '/LICENSE'],
 
-    ['./node_modules/curly-bracket-parser/dist/curly-bracket-parser.js', File.expandPath(sipa_onsen_build_destination_dir + '/../curly-bracket-parser/') + '/curly-bracket-parser.js'],
-    ['./node_modules/curly-bracket-parser/LICENSE', File.expandPath(sipa_onsen_build_destination_dir + '/../curly-bracket-parser/') + '/LICENSE'],
+    ['./node_modules/typifier/dist/typifier.js', File.expandPath(sipa_mobile_build_destination_dir + '/../typifier/') + '/typifier.js'],
+    ['./node_modules/typifier/LICENSE', File.expandPath(sipa_mobile_build_destination_dir + '/../typifier/') + '/LICENSE'],
 
-    ['./node_modules/lucky-case/dist/lucky-case.js', File.expandPath(sipa_onsen_build_destination_dir + '/../lucky-case/') + '/lucky-case.js'],
-    ['./node_modules/lucky-case/LICENSE', File.expandPath(sipa_onsen_build_destination_dir + '/../lucky-case/') + '/LICENSE'],
+    ['./node_modules/curly-bracket-parser/dist/curly-bracket-parser.js', File.expandPath(sipa_mobile_build_destination_dir + '/../curly-bracket-parser/') + '/curly-bracket-parser.js'],
+    ['./node_modules/curly-bracket-parser/LICENSE', File.expandPath(sipa_mobile_build_destination_dir + '/../curly-bracket-parser/') + '/LICENSE'],
 
-    ['./node_modules/fire-once/dist/fire-once.js', File.expandPath(sipa_onsen_build_destination_dir + '/../fire-once/') + '/fire-once.js'],
-    ['./node_modules/fire-once/LICENSE', File.expandPath(sipa_onsen_build_destination_dir + '/../fire-once/') + '/LICENSE'],
+    ['./node_modules/lucky-case/dist/lucky-case.js', File.expandPath(sipa_mobile_build_destination_dir + '/../lucky-case/') + '/lucky-case.js'],
+    ['./node_modules/lucky-case/LICENSE', File.expandPath(sipa_mobile_build_destination_dir + '/../lucky-case/') + '/LICENSE'],
 
-    ['./node_modules/eta/dist/core.umd.js', File.expandPath(sipa_onsen_build_destination_dir + '/../eta/') + '/eta.js'],
-    ['./node_modules/eta/LICENSE', File.expandPath(sipa_onsen_build_destination_dir + '/../eta/') + '/LICENSE'],
+    ['./node_modules/fire-once/dist/fire-once.js', File.expandPath(sipa_mobile_build_destination_dir + '/../fire-once/') + '/fire-once.js'],
+    ['./node_modules/fire-once/LICENSE', File.expandPath(sipa_mobile_build_destination_dir + '/../fire-once/') + '/LICENSE'],
 
-    ['./node_modules/morphdom/dist/morphdom-umd.js', File.expandPath(sipa_onsen_build_destination_dir + '/../morphdom/') + '/morphdom.js'],
-    ['./node_modules/morphdom/LICENSE', File.expandPath(sipa_onsen_build_destination_dir + '/../morphdom/') + '/LICENSE'],
+    ['./node_modules/eta/dist/core.umd.js', File.expandPath(sipa_mobile_build_destination_dir + '/../eta/') + '/eta.js'],
+    ['./node_modules/eta/LICENSE', File.expandPath(sipa_mobile_build_destination_dir + '/../eta/') + '/LICENSE'],
+
+    ['./node_modules/morphdom/dist/morphdom-umd.js', File.expandPath(sipa_mobile_build_destination_dir + '/../morphdom/') + '/morphdom.js'],
+    ['./node_modules/morphdom/LICENSE', File.expandPath(sipa_mobile_build_destination_dir + '/../morphdom/') + '/LICENSE'],
 ];
 
 function version() {
@@ -163,8 +182,12 @@ function updateDate() {
 console.log(chalk.yellow('###################################'));
 console.log(chalk.yellow('# Sipa build script (ESM)'));
 console.log(chalk.yellow('###################################'));
-console.log(`Updating version from ${version()} ...`);
-console.log(`... to version ${updateSipaVersion()} @ ${updateDate()}`);
+if (should_bump) {
+    console.log(`Updating version from ${version()} ...`);
+    console.log(`... to version ${updateSipaVersion()} @ ${updateDate()}`);
+} else {
+    console.log(`Keeping version ${version()} (--no-bump)`);
+}
 console.log();
 console.log('Building JS ...');
 for (let build_key of Object.keys(builds)) {
@@ -184,6 +207,13 @@ for (let build_key of Object.keys(builds)) {
         });
         SipaCliTools.writeFile(build.destination_file, releaseTemplate() + final_file);
     })();
+}
+console.log('Copy static directories ...');
+for (const [src, dest] of copy_static_dirs) {
+    console.log(` - ${src} -> ${dest}`);
+    fs.rmSync(dest, { recursive: true, force: true });
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.cpSync(src, dest, { recursive: true });
 }
 console.log('Copy static files ...');
 for (const val of copy_static_files) {

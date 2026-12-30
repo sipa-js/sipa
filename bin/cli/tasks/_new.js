@@ -126,7 +126,16 @@ class SipaCliNew {
             description: package_json.description,
             author: package_json.author?.name,
         }
+        const binary_extensions = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.woff', '.woff2', '.ttf', '.eot', '.otf'];
         glob.sync(project_dir + "/**/*", {nodir: true}).forEach((file) => {
+            const normalized = SipaCliTools.normalizePath(file);
+            if (normalized.includes('/app/assets/lib/')) {
+                return;
+            }
+            const lower = normalized.toLowerCase();
+            if (binary_extensions.some((ext) => lower.endsWith(ext))) {
+                return;
+            }
             CurlyBracketParser.parseFileWrite(file, file_variables, {unresolved_vars: 'keep'});
         });
         SipaCliTools.printLine(chalk.green('done'));
@@ -180,7 +189,7 @@ SipaCliNew.SECTIONS.new_types = [
         content: [
             `Hey, you have the choice between {green desktop} and {green mobile} development!`,
             '',
-            `When choosing '{green mobile}', your project will be created with a adjusted project template optimized and especially forged for and based on OnsenUI. {underline.blue https://onsen.io}`,
+            `When choosing '{green mobile}', your project will be created with a mobile PWA project template based on Ionic Framework. {underline.blue https://ionicframework.com}`,
             '',
             "When choosing '{green desktop}', your project will be created with basic example to create web applications! Then you can add your CSS framework of choice later! In doubt, choose '{green desktop}'!",
         ]

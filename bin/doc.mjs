@@ -20,12 +20,15 @@ const files_to_doc = [
     './src/sipa/tools/sipa-helper.js',
     './src/sipa/tools/sipa-hooks.js',
     './src/sipa/tools/sipa-onsen-hooks.js',
+    './src/sipa/tools/sipa-ionic-hooks.js',
     './src/sipa/tools/sipa-page.js',
     './src/sipa/tools/sipa-test.js',
     './src/sipa/tools/sipa-onsen-page.js',
+    './src/sipa/tools/sipa-ionic-page.js',
     './src/sipa/tools/sipa-url.js',
     './src/sipa/sipa.js',
     './src/sipa/sipa-onsen.js',
+    './src/sipa/sipa-ionic.js',
 ]
 
 function generateDoc() {
