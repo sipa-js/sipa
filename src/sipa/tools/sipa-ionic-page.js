@@ -482,9 +482,18 @@ class SipaIonicPage {
      */
     static _enqueue(task) {
         const self = SipaIonicPage;
-        const run = self._transition_queue.then(task, task);
-        self._transition_queue = run.catch(() => {});
-        return run;
+        const prev = self._transition_queue;
+        let resolve_queue;
+        self._transition_queue = new Promise((resolve) => {
+            resolve_queue = resolve;
+        });
+        return prev.then(async () => {
+            try {
+                return await task();
+            } finally {
+                resolve_queue();
+            }
+        });
     }
 
     /**

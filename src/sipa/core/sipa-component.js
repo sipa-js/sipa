@@ -1348,6 +1348,9 @@ class SipaComponent {
             } else {
                 component_selector = `${LuckyCase.toDashCase(component_class_name)}:not([sipa-id])`;
             }
+            if (!component_selector) {
+                return;
+            }
             const uninitialized_elements = ps.querySelectorAll(component_selector);
             [...uninitialized_elements].eachWithIndex((el, i) => {
                 new_initialized_elements.push(self.initElement(el));

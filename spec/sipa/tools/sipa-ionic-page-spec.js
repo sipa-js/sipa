@@ -473,4 +473,17 @@ describe('SipaIonicPage', () => {
             expect(SipaUrl.getParams()).toEqual({ page: 'ionic-inline-tabs', page_tab: 'alpha' });
         });
     });
+
+    describe('_enqueue error propagation', () => {
+        it('rejects failed tasks without stalling subsequent queued tasks', async () => {
+            const boom = new Error('enqueue failure');
+            const first = SipaIonicPage._enqueue(async () => {
+                throw boom;
+            });
+            const second = SipaIonicPage._enqueue(async () => 'recovered');
+
+            await expect(first).rejects.toThrow('enqueue failure');
+            await expect(second).resolves.toEqual('recovered');
+        });
+    });
 });

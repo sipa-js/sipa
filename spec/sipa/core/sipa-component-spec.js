@@ -597,6 +597,15 @@ describe('SipaComponent', () => {
             SpecChildComponent.init();
             expect(SpecChildComponent.byId("bigint1").element().textContent).toEqual("12345678901234567890a");
         });
+        it('returns empty array without throwing when no components are registered', function () {
+            const saved = SipaComponent._registered_components;
+            SipaComponent._registered_components = [];
+            try {
+                expect(SipaComponent.init()).toEqual([]);
+            } finally {
+                SipaComponent._registered_components = saved;
+            }
+        });
     });
 });
 

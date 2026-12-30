@@ -561,12 +561,22 @@ class SipaPage {
             {param_name: 'state', param_value: state, expected_type: 'Object'},
             {param_name: 'replace_state', param_value: replace_state, expected_type: 'boolean'},
         ]);
+        const serializable_state = Object.assign({}, state);
+        if (serializable_state.options && typeof serializable_state.options === 'object') {
+            const clean_options = {};
+            Object.keys(serializable_state.options).forEach((key) => {
+                if (typeof serializable_state.options[key] !== 'function') {
+                    clean_options[key] = serializable_state.options[key];
+                }
+            });
+            serializable_state.options = clean_options;
+        }
         const original_url = SipaUrl.getUrl();
-        let params = {page: state.page_id};
+        let params = {page: serializable_state.page_id};
         if (replace_state) {
-            window.history.replaceState(state, '', SipaUrl.setParamsOfUrl(original_url, params));
+            window.history.replaceState(serializable_state, '', SipaUrl.setParamsOfUrl(original_url, params));
         } else {
-            window.history.pushState(state, '', SipaUrl.setParamsOfUrl(original_url, params));
+            window.history.pushState(serializable_state, '', SipaUrl.setParamsOfUrl(original_url, params));
         }
     }
 
